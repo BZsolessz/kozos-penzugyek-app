@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Közös Pénzügyek 🍂</title>
+  <title>Közös Pénzügyek 🎄</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg-deep: #070c0b;
-      --glass-bg: rgba(15, 25, 23, 0.82);
-      --glass-border: rgba(251, 191, 36, 0.24);
-      --amber: #f59e0b;
-      --amber-light: #fcd34d;
-      --emerald: #10b981;
-      --emerald-light: #6ee7b7;
+      --bg-deep: #060f0d;
+      --glass-bg: rgba(11, 26, 21, 0.84);
+      --glass-border: rgba(251, 191, 36, 0.28);
+      --crimson: #e11d48;
+      --crimson-dark: #be123c;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --pine: #10b981;
+      --pine-light: #6ee7b7;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -32,16 +34,46 @@
       color: var(--text-main);
       background-color: var(--bg-deep);
       background-image:
-        radial-gradient(circle at 15% 8%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 85% 18%, rgba(16, 185, 129, 0.20) 0%, transparent 48%),
-        radial-gradient(circle at 20% 85%, rgba(217, 119, 6, 0.16) 0%, transparent 50%),
-        linear-gradient(165deg, #070c0b 0%, #0d1816 52%, #15110c 100%);
+        radial-gradient(circle at 14% 8%, rgba(225, 29, 72, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.24) 0%, transparent 46%),
+        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 18% 88%, rgba(16, 185, 129, 0.16) 0%, transparent 50%),
+        radial-gradient(circle at 85% 86%, rgba(190, 18, 60, 0.18) 0%, transparent 48%),
+        linear-gradient(165deg, #050c0a 0%, #0a1b16 48%, #1a0b10 100%);
       background-attachment: fixed;
       padding: 12px 12px 52px 12px;
       overflow-x: hidden;
     }
 
-    .container { max-width: 600px; margin: 0 auto; }
+    /* Könnyű karácsonyi hóesés a háttérben */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .snowflake {
+      position: fixed;
+      top: -24px;
+      color: rgba(255, 255, 255, 0.78);
+      user-select: none;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+      will-change: transform;
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); }
+      50% { transform: translate3d(var(--drift, 18px), 52vh, 0) rotate(180deg); }
+      100% { transform: translate3d(calc(var(--drift, 18px) * -0.4), 108vh, 0) rotate(360deg); }
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
 
     /* Kulcskockás animációk */
     @keyframes fadeSlideUp {
@@ -53,18 +85,18 @@
       70% { opacity: 1; transform: scale(1.03); }
       100% { opacity: 1; transform: scale(1); }
     }
-    @keyframes leafFloat {
+    @keyframes treeSway {
       0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-2px) rotate(6deg); }
+      50% { transform: translateY(-2px) rotate(5deg); }
     }
     @keyframes toastBounce {
       0% { opacity: 0; transform: translate(-50%, 24px) scale(0.9); }
       70% { opacity: 1; transform: translate(-50%, -4px) scale(1.02); }
       100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
     }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 rgba(251, 191, 36, 0); }
-      50% { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4), 0 0 16px rgba(251, 191, 36, 0.12); }
+    @keyframes festiveGlow {
+      0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 0 0 rgba(251, 191, 36, 0); }
+      50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.44), 0 0 18px rgba(225, 29, 72, 0.18); }
     }
     @keyframes fillGrow {
       from { transform: scaleX(0); }
@@ -77,43 +109,55 @@
 
     /* Kompakt mobilos felső app-sáv */
     .app-header {
-      background: linear-gradient(135deg, rgba(17, 29, 26, 0.92), rgba(24, 19, 14, 0.90));
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(12, 31, 25, 0.94), rgba(36, 13, 21, 0.92));
+      border: 1px solid rgba(251, 191, 36, 0.34);
       border-radius: 20px;
-      padding: 11px 14px;
+      padding: 13px 14px 11px 14px;
       margin-bottom: 8px;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      animation: pulseGlow 5s infinite ease-in-out;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      animation: festiveGlow 4.8s infinite ease-in-out;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
+    .app-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #e11d48, #fbbf24, #10b981, #e11d48, #fbbf24);
+      opacity: 0.92;
+    }
     .app-brand { display: flex; align-items: center; gap: 10px; }
-    .leaf-btn {
+    .tree-btn {
       font-size: 1.5rem;
       line-height: 1;
       cursor: pointer;
       user-select: none;
       padding: 5px;
       border-radius: 12px;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      animation: leafFloat 3.4s ease-in-out infinite;
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      animation: treeSway 3.4s ease-in-out infinite;
       transition: transform 0.2s var(--spring), background 0.2s ease;
     }
-    .leaf-btn:active {
+    .tree-btn:active {
       animation: none;
-      transform: scale(1.26) rotate(22deg);
-      background: rgba(251, 191, 36, 0.26);
+      transform: scale(1.26) rotate(18deg);
+      background: rgba(225, 29, 72, 0.34);
     }
     .app-title { font-size: 1.02rem; font-weight: 700; color: #f8fafc; line-height: 1.2; }
-    .app-date { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+    .app-date { font-size: 0.72rem; color: #cbd5e1; margin-top: 2px; }
 
     .balance-chip {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.40);
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.44);
       border-radius: 14px;
       padding: 6px 11px;
       text-align: right;
@@ -122,23 +166,23 @@
     }
     .balance-chip:active { transform: scale(0.94); }
     .balance-chip.neg {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(251, 191, 36, 0.42);
+      background: rgba(225, 29, 72, 0.20);
+      border-color: rgba(251, 113, 133, 0.48);
     }
     .balance-lbl {
       font-size: 0.60rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #94a3b8;
+      color: #cbd5e1;
       display: block;
     }
     .balance-val { font-size: 0.95rem; font-weight: 800; color: #6ee7b7; white-space: nowrap; }
-    .balance-chip.neg .balance-val { color: #fcd34d; }
+    .balance-chip.neg .balance-val { color: #fda4af; }
 
-    /* Egyenleg pontosító lenyíló sima nyitással */
+    /* Egyenleg pontosító lenyíló */
     .sync-panel {
-      background: rgba(14, 23, 21, 0.90);
-      border: 1px solid rgba(251, 191, 36, 0.24);
+      background: rgba(11, 24, 20, 0.90);
+      border: 1px solid rgba(251, 191, 36, 0.28);
       border-radius: 16px;
       padding: 10px 13px;
       margin-bottom: 10px;
@@ -177,8 +221,8 @@
     /* Felső kompakt mobilos menüsáv */
     .top-nav-bar {
       width: 100%;
-      background: rgba(14, 23, 21, 0.90);
-      border: 1px solid rgba(251, 191, 36, 0.24);
+      background: rgba(11, 24, 20, 0.90);
+      border: 1px solid rgba(251, 191, 36, 0.28);
       border-radius: 18px;
       padding: 5px;
       margin-bottom: 12px;
@@ -186,7 +230,7 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       backdrop-filter: blur(16px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
     }
     .nav-item {
       display: flex;
@@ -210,10 +254,10 @@
       transition: transform 0.3s var(--spring);
     }
     .nav-item.active {
-      background: linear-gradient(135deg, rgba(217, 119, 6, 0.44), rgba(5, 150, 105, 0.44));
-      border-color: rgba(251, 191, 36, 0.58);
+      background: linear-gradient(135deg, rgba(190, 18, 60, 0.68), rgba(4, 120, 87, 0.68));
+      border-color: rgba(253, 224, 71, 0.68);
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.26);
     }
     .nav-item.active .nav-item-ico {
       transform: translateY(-2px) scale(1.14);
@@ -225,7 +269,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #fbbf24;
+      color: var(--gold-light);
       margin: 8px 0 8px 2px;
     }
     .glass-card {
@@ -235,7 +279,7 @@
       padding: 14px;
       margin-bottom: 12px;
       backdrop-filter: blur(14px);
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.26);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
       animation: fadeSlideUp 0.35s var(--smooth) both;
     }
     .glass-header {
@@ -246,7 +290,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #fbbf24;
+      color: var(--gold-light);
       margin-bottom: 10px;
       gap: 6px;
     }
@@ -256,8 +300,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      background: rgba(11, 19, 17, 0.85);
-      border: 1px solid rgba(251, 191, 36, 0.22);
+      background: rgba(8, 18, 15, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.26);
       border-radius: 15px;
       padding: 5px;
       margin-bottom: 10px;
@@ -275,10 +319,10 @@
     }
     .seg-btn:active { transform: scale(0.95); }
     .seg-btn.active {
-      background: linear-gradient(135deg, rgba(217, 119, 6, 0.45), rgba(5, 150, 105, 0.45));
-      border-color: rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, rgba(190, 18, 60, 0.66), rgba(4, 120, 87, 0.66));
+      border-color: rgba(253, 224, 71, 0.65);
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.2);
+      box-shadow: 0 3px 12px rgba(225, 29, 72, 0.22);
     }
 
     /* 3 oszlopos mobilos kategória rács */
@@ -290,8 +334,8 @@
     }
     .cat-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
     .cat-chip {
-      background: rgba(15, 25, 23, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(11, 25, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
       color: #e2e8f0;
       min-height: 44px;
@@ -307,20 +351,20 @@
     }
     .cat-chip:active { transform: scale(0.93); }
     .cat-chip.active {
-      background: linear-gradient(135deg, #d97706, #059669);
-      border-color: rgba(251, 191, 36, 0.75);
+      background: linear-gradient(135deg, #be123c, #047857);
+      border-color: rgba(253, 224, 71, 0.80);
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.28);
+      box-shadow: 0 4px 14px rgba(190, 18, 60, 0.30);
       transform: scale(1.02);
     }
 
     /* Inputok és gombok */
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.74rem; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+    .field label { display: block; font-size: 0.74rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
     input, select {
       width: 100%;
-      background-color: rgba(10, 17, 16, 0.88);
-      border: 1px solid rgba(251, 191, 36, 0.26);
+      background-color: rgba(8, 17, 14, 0.90);
+      border: 1px solid rgba(251, 191, 36, 0.30);
       border-radius: 13px;
       color: #f8fafc;
       font-size: 16px;
@@ -330,23 +374,23 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
     }
     input:focus, select:focus {
-      border-color: #fbbf24;
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15);
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.16);
     }
     .two-col { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
     .even-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .btn-primary {
       width: 100%;
-      background: linear-gradient(135deg, #d97706, #059669);
-      border: 1px solid rgba(251, 191, 36, 0.65);
+      background: linear-gradient(135deg, #be123c, #9f1239 40%, #047857);
+      border: 1px solid rgba(253, 224, 71, 0.72);
       border-radius: 15px;
       min-height: 48px;
       font-size: 0.95rem;
       font-weight: 700;
       color: #ffffff;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.28);
+      box-shadow: 0 6px 18px rgba(190, 18, 60, 0.30);
       margin-top: 4px;
       transition: transform 0.2s var(--spring), box-shadow 0.2s ease, filter 0.2s ease;
     }
@@ -367,9 +411,9 @@
     }
     .pills-row::-webkit-scrollbar { display: none; }
     .pill-btn {
-      background: rgba(14, 23, 21, 0.88);
+      background: rgba(11, 24, 20, 0.90);
       color: #e2e8f0;
-      border: 1px solid rgba(245, 158, 11, 0.28);
+      border: 1px solid rgba(251, 191, 36, 0.30);
       border-radius: 999px;
       padding: 7px 13px;
       font-size: 0.78rem;
@@ -380,16 +424,16 @@
     }
     .pill-btn:active { transform: scale(0.93); }
     .pill-btn.active {
-      background: linear-gradient(135deg, rgba(217, 119, 6, 0.85), rgba(5, 150, 105, 0.85));
-      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(190, 18, 60, 0.90), rgba(4, 120, 87, 0.90));
+      border-color: #fde047;
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.22);
+      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.24);
     }
 
     /* Statisztika & KPI */
     .kpi-hero-box {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(245, 158, 11, 0.12));
-      border: 1px solid rgba(52, 211, 153, 0.30);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(225, 29, 72, 0.15));
+      border: 1px solid rgba(253, 224, 71, 0.32);
       border-radius: 16px;
       padding: 12px 14px;
       text-align: center;
@@ -398,22 +442,22 @@
     }
     .kpi-two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .kpi-mini-box {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 14px;
       padding: 10px 12px;
       transition: transform 0.2s var(--spring);
     }
     .kpi-mini-box:active { transform: scale(0.97); }
-    .kpi-lbl { font-size: 0.70rem; color: #94a3b8; margin-bottom: 2px; }
+    .kpi-lbl { font-size: 0.70rem; color: #cbd5e1; margin-bottom: 2px; }
     .kpi-val { font-size: 1.05rem; font-weight: 800; color: #f8fafc; }
 
     .split-bar {
-      width: 100%; height: 10px; background: rgba(255, 255, 255, 0.08);
+      width: 100%; height: 10px; background: rgba(255, 255, 255, 0.09);
       border-radius: 999px; overflow: hidden; display: flex; margin: 8px 0 4px 0;
     }
     .split-zsolt {
-      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      background: linear-gradient(90deg, #f59e0b, #fde047);
       height: 100%;
       transform-origin: left;
       animation: fillGrow 0.6s var(--smooth) both;
@@ -429,42 +473,42 @@
     .cat-row:last-child { border-bottom: none; }
     .cat-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; margin-bottom: 5px; }
     .cat-pct {
-      background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.38);
-      color: #fcd34d; font-weight: 700; font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; margin-left: 4px;
+      background: rgba(225, 29, 72, 0.22); border: 1px solid rgba(253, 224, 71, 0.40);
+      color: #fde68a; font-weight: 700; font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; margin-left: 4px;
     }
-    .cat-bar-bg { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; }
+    .cat-bar-bg { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
     .cat-bar-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #f59e0b, #10b981);
+      background: linear-gradient(90deg, #e11d48, #fbbf24, #10b981);
       transform-origin: left;
       animation: fillGrow 0.65s var(--smooth) both;
     }
 
     /* Albérlet & Mérőóra & Hitel */
     .badge-ok {
-      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.42);
+      background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.45);
       color: #6ee7b7; padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
     }
     .badge-warn {
-      background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fcd34d; padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
+      background: rgba(225, 29, 72, 0.22); border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a; padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
     }
     .meter-box {
-      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(56, 189, 248, 0.24);
-      border-left: 4px solid #38bdf8; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(125, 211, 252, 0.28);
+      border-left: 4px solid #7dd3fc; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
       animation: fadeSlideUp 0.3s var(--smooth) both;
     }
     .prog-bg { width: 100%; height: 9px; background: rgba(255,255,255,0.09); border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .prog-fill {
       height: 100%;
-      background: linear-gradient(90deg, #f59e0b, #10b981);
+      background: linear-gradient(90deg, #e11d48, #fbbf24, #10b981);
       border-radius: 999px;
       transform-origin: left;
       animation: fillGrow 0.7s var(--smooth) both;
     }
 
-    /* Tranzakció kártyák lépcsőzetes animációval */
+    /* Tranzakció kártyák */
     .tx-row-wrap {
       display: flex;
       gap: 6px;
@@ -474,9 +518,9 @@
     }
     .tx-item {
       flex: 1;
-      background: linear-gradient(135deg, rgba(16, 26, 24, 0.88), rgba(12, 20, 18, 0.82));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-left: 4px solid #f59e0b;
+      background: linear-gradient(135deg, rgba(12, 27, 22, 0.90), rgba(16, 17, 20, 0.85));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-left: 4px solid #e11d48;
       border-radius: 15px;
       padding: 10px 12px;
       display: flex;
@@ -488,19 +532,24 @@
     }
     .tx-item:active { transform: scale(0.985); }
     .tx-bev { border-left-color: #10b981; }
-    .tx-hitel { border-left-color: #38bdf8; }
-    .tx-tart { border-left-color: #f43f5e; }
-    .tx-alb { border-left-color: #a855f7; }
-    .tx-korr { border-left-color: #14b8a6; }
-    .tx-del { background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.65); border-left-color: #ef4444; }
+    .tx-hitel { border-left-color: #7dd3fc; }
+    .tx-tart { border-left-color: #fb7185; }
+    .tx-alb { border-left-color: #c084fc; }
+    .tx-korr { border-left-color: #fde047; }
+    .tx-del {
+      background: rgba(136, 19, 55, 0.56);
+      border-color: rgba(251, 113, 133, 0.72);
+      border-left-color: #f43f5e;
+      cursor: pointer;
+    }
     .tx-name { font-size: 0.88rem; font-weight: 600; color: #f8fafc; line-height: 1.25; word-break: break-word; }
     .tx-sub { font-size: 0.70rem; color: #94a3b8; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-    .tx-tag { background: rgba(255, 255, 255, 0.07); padding: 1px 7px; border-radius: 999px; color: #e2e8f0; font-size: 0.66rem; }
+    .tx-tag { background: rgba(255, 255, 255, 0.08); padding: 1px 7px; border-radius: 999px; color: #e2e8f0; font-size: 0.66rem; }
     .tx-val { font-size: 0.92rem; font-weight: 800; white-space: nowrap; text-align: right; }
     .del-btn {
       width: 44px;
-      background: rgba(15, 25, 23, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(11, 24, 20, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
       color: #f8fafc;
       font-size: 1rem;
@@ -512,8 +561,8 @@
     }
     .del-btn:active { transform: scale(0.9); }
     .del-btn.confirm {
-      background: linear-gradient(135deg, #dc2626, #059669);
-      border-color: #fca5a5;
+      background: linear-gradient(135deg, #be123c, #047857);
+      border-color: #fde047;
       animation: popIn 0.25s var(--spring) both;
     }
 
@@ -523,14 +572,14 @@
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 25, 23, 0.96);
-      border: 1px solid #fbbf24;
+      background: rgba(12, 27, 22, 0.96);
+      border: 1px solid #fde047;
       color: #ffffff;
       padding: 11px 18px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
       z-index: 999;
       display: none;
       animation: toastBounce 0.35s var(--spring) both;
@@ -538,38 +587,44 @@
 
     /* Titkos romantikus mód */
     .love-card {
-      background: linear-gradient(145deg, rgba(66, 16, 36, 0.92), rgba(32, 15, 38, 0.94));
-      border: 1px solid rgba(244, 114, 182, 0.55);
+      background: linear-gradient(145deg, rgba(82, 14, 38, 0.94), rgba(16, 40, 32, 0.94));
+      border: 1px solid rgba(253, 224, 71, 0.55);
       border-radius: 26px;
       padding: 26px 20px;
       margin: 12px auto 16px auto;
       text-align: center;
-      box-shadow: 0 16px 45px rgba(225, 29, 72, 0.35);
+      box-shadow: 0 16px 45px rgba(225, 29, 72, 0.38);
       animation: popIn 0.45s var(--spring) both;
     }
-    .love-hearts { font-size: 1.7rem; letter-spacing: 8px; margin-bottom: 10px; animation: leafFloat 2.6s ease-in-out infinite; }
+    .love-hearts { font-size: 1.7rem; letter-spacing: 8px; margin-bottom: 10px; animation: treeSway 2.6s ease-in-out infinite; }
     .love-title {
       font-size: 1.55rem; font-weight: 800;
-      background: linear-gradient(90deg, #fbcfe8, #fda4af, #fde68a);
+      background: linear-gradient(90deg, #fbcfe8, #fde68a, #a7f3d0);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       margin-bottom: 14px;
     }
     .love-body { font-size: 0.98rem; line-height: 1.65; color: #ffe4e6; margin-bottom: 16px; }
-    .love-sign { font-size: 0.92rem; font-weight: 700; color: #fbcfe8; }
+    .love-sign { font-size: 0.92rem; font-weight: 700; color: #fde68a; }
     .music-btn {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.85), rgba(217, 70, 239, 0.78));
-      border: 1px solid rgba(251, 207, 232, 0.65);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.90), rgba(180, 83, 9, 0.85));
+      border: 1px solid rgba(253, 224, 71, 0.70);
       color: #fff1f2; font-size: 0.88rem; font-weight: 700;
       padding: 11px 20px; border-radius: 999px; cursor: pointer; margin-bottom: 14px;
       transition: transform 0.2s var(--spring);
     }
     .music-btn:active { transform: scale(0.94); }
-    .loader { text-align: center; padding: 36px 20px; color: #94a3b8; font-size: 0.9rem; animation: fadeSlideUp 0.4s ease both; }
+    .loader { text-align: center; padding: 36px 20px; color: #cbd5e1; font-size: 0.9rem; animation: fadeSlideUp 0.4s ease both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snow-layer, .snowflake { display: none; }
+      .tree-btn, .app-header, .love-hearts { animation: none; }
+    }
   </style>
 </head>
 <body>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
   <div class="container" id="appRoot">
-    <div class="loader">🍂 Adatok betöltése a felhőből...</div>
+    <div class="loader">🎄 Adatok betöltése a felhőből...</div>
   </div>
   <div id="toast" class="toast"></div>
 
@@ -612,14 +667,50 @@
       ujKiKat: "Élelmiszer & Háztartás",
       ujBevKat: "Közös kasszába befizetés",
       ujKi: "Zsolt",
+      ujBevKi: "Zsolt",
+      ujKiTart: "",
+      ujKinekTart: "",
+      ujMegnev: "",
+      ujOsszeg: "",
+      ujDatum: "",
       statIdoszak: null,
       statAlNezet: "kiadas",
       albAlNezet: "befizetes",
       albKi: "Zsolt",
+      albMegj: "",
+      albOsszeg: null,
+      albDatum: "",
+      albKasszabol: true,
       naploSzuro: "Összes",
       naploKereso: "",
       torlesSor: null
     };
+
+    // --- FINOM HÓESÉS GENERÁLÁSA ---
+    function initSnow() {
+      const layer = document.getElementById("snowLayer");
+      if (!layer) return;
+      const glyphs = ["❄", "❅", "•", "·", "•"];
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement("span");
+        s.className = "snowflake";
+        s.textContent = glyphs[i % glyphs.length];
+        const size = (i % 3 === 0 ? 11 + Math.random() * 6 : 7 + Math.random() * 7).toFixed(1);
+        const left = (Math.random() * 100).toFixed(1);
+        const dur = (11 + Math.random() * 14).toFixed(1);
+        const delay = (-Math.random() * 20).toFixed(1);
+        const drift = (Math.random() * 44 - 22).toFixed(0);
+        s.style.left = `${left}%`;
+        s.style.fontSize = `${size}px`;
+        s.style.opacity = (0.28 + Math.random() * 0.45).toFixed(2);
+        s.style.animationDuration = `${dur}s`;
+        s.style.animationDelay = `${delay}s`;
+        s.style.setProperty("--drift", `${drift}px`);
+        frag.appendChild(s);
+      }
+      layer.appendChild(frag);
+    }
 
     // --- HANGEFFEKTEK (WEB AUDIO API) ---
     let audioCtx = null;
@@ -718,18 +809,30 @@
       return Math.round(Number(val) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
 
+    function escAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.display = "none";
-      void t.offsetWidth; // animáció újraindítása
+      void t.offsetWidth;
       t.style.display = "block";
       clearTimeout(t._timer);
       t._timer = setTimeout(() => { t.style.display = "none"; }, 2800);
     }
 
     function todayStr() {
-      return new Date().toISOString().split("T")[0];
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
     function normDate(d) {
@@ -742,15 +845,44 @@
       return (ev && HONAP_NEVEK[idx]) ? `${ev}. ${HONAP_NEVEK[idx]}` : ym;
     }
 
+    // Űrlapértékek biztonsági mentése újrarajzolás előtt
+    function syncUjInputs() {
+      const megnev = document.getElementById("inpMegnev");
+      const osszeg = document.getElementById("inpOsszeg");
+      const datum = document.getElementById("inpDatum");
+      const ki = document.getElementById("inpKi");
+      const kiT = document.getElementById("inpKiTart");
+      const kinekT = document.getElementById("inpKinekTart");
+      if (megnev) state.ujMegnev = megnev.value;
+      if (osszeg) state.ujOsszeg = osszeg.value;
+      if (datum) state.ujDatum = datum.value;
+      if (ki) state.ujBevKi = ki.value;
+      if (kiT) state.ujKiTart = kiT.value;
+      if (kinekT) state.ujKinekTart = kinekT.value;
+    }
+
+    function syncAlbBefizInputs() {
+      const megj = document.getElementById("albMegj");
+      const osszeg = document.getElementById("albOsszeg");
+      const datum = document.getElementById("albDatum");
+      const kasszabol = document.getElementById("albKasszabol");
+      if (megj) state.albMegj = megj.value;
+      if (osszeg) state.albOsszeg = osszeg.value;
+      if (datum) state.albDatum = datum.value;
+      if (kasszabol) state.albKasszabol = kasszabol.checked;
+    }
+
     // 5x koppintás titkos módhoz
-    let leafTaps = 0, leafTimer = null;
-    function tapLeaf() {
+    let treeTaps = 0, treeTimer = null;
+    function tapTree() {
       playClick();
-      leafTaps++;
-      clearTimeout(leafTimer);
-      leafTimer = setTimeout(() => { leafTaps = 0; }, 2200);
-      if (leafTaps >= 5) {
-        leafTaps = 0;
+      treeTaps++;
+      clearTimeout(treeTimer);
+      treeTimer = setTimeout(() => { treeTaps = 0; }, 2200);
+      if (treeTaps >= 5) {
+        treeTaps = 0;
+        syncUjInputs();
+        syncAlbBefizInputs();
         state.titkosMod = true;
         hangeffekt("siker");
         render();
@@ -777,18 +909,21 @@
       }
     }
 
-    async function appendRow(rowArr, toastMsg) {
+    async function appendRow(rowArr, toastMsg, onSuccess = null) {
       try {
         await fetch(API_URL, {
           method: "POST",
           body: JSON.stringify({ action: "append", row: rowArr })
         });
+        if (onSuccess) onSuccess();
         hangeffekt("siker");
         showToast(toastMsg);
         await loadData();
+        return true;
       } catch (e) {
         hangeffekt("hiba");
         showToast("Mentési hiba! ❌");
+        return false;
       }
     }
 
@@ -821,7 +956,10 @@
     function switchPage(pageKey) {
       if (state.aktivOldal === pageKey) return;
       playClick();
+      syncUjInputs();
+      syncAlbBefizInputs();
       state.aktivOldal = pageKey;
+      state.torlesSor = null;
       render();
     }
 
@@ -841,10 +979,10 @@
       if (state.titkosMod) {
         root.innerHTML = `
           <div class="love-card">
-            <div class="love-hearts">💖 ✨ 🍂 ✨ 💖</div>
+            <div class="love-hearts">💖 ✨ 🎄 ✨ 💖</div>
             <div class="love-title">Drága Vivienem ❤️</div>
             <div class="love-body">
-              Ha ezt most olvasod, megtaláltad a kis titkos rejtekhelyünket ebben az alkalmazásban. 🍂✨<br><br>
+              Ha ezt most olvasod, megtaláltad a kis titkos rejtekhelyünket ebben az alkalmazásban. 🎄✨<br><br>
               Nemcsak a közös pénzügyeinket és a mindennapjainkat szeretem veled építeni, hanem minden egyes közös pillanatot, nevetést és csendet is melletted. Te vagy a legjobb dolog, ami velem történt, és végtelenül hálás vagyok azért, hogy vagy nekem.<br><br>
               <b>Nagyon-nagyon szeretlek, ma, holnap és mindörökké! 💕</b>
             </div>
@@ -864,7 +1002,7 @@
       const maNap = String(ma.getDate()).padStart(2, "0");
 
       const navItems = [
-        ["uj", "🍁", "Új tétel"],
+        ["uj", "🎁", "Új tétel"],
         ["stat", "📊", "Statisztika"],
         ["alb", "🏠", "Albérlet"],
         ["hitel", "🏦", "Hitel"],
@@ -881,10 +1019,10 @@
       root.innerHTML = `
         <div class="app-header">
           <div class="app-brand">
-            <div class="leaf-btn" onclick="tapLeaf()">🍂</div>
+            <div class="tree-btn" onclick="tapTree()">🎄</div>
             <div>
               <div class="app-title">Közös Pénzügyek</div>
-              <div class="app-date">Zsolt &amp; Vivien • ${maHo}. ${maNap}.</div>
+              <div class="app-date">Zsolt &amp; Vivien • ${maHo}. ${maNap}. ❄️</div>
             </div>
           </div>
           <div class="balance-chip ${bal < 0 ? "neg" : ""}" onclick="toggleSync()">
@@ -899,7 +1037,7 @@
             <span id="syncArrow" class="sync-arrow ${state.syncOpen ? "open" : ""}">▼</span>
           </div>
           <div id="syncBody" class="sync-body ${state.syncOpen ? "open" : ""}">
-            <div style="color:#94a3b8; font-size:0.75rem; margin-bottom:8px;">
+            <div style="color:#cbd5e1; font-size:0.75rem; margin-bottom:8px;">
               Írd be a valós bankszámla egyenlegedet — a rendszer rögzíti a különbözetet anélkül, hogy torzítaná a havi statisztikákat.
             </div>
             <input type="number" id="inpValosEgyenleg" placeholder="pl. 142500" />
@@ -916,7 +1054,7 @@
           `).join("")}
         </nav>
 
-        <div class="page-animate" key="${state.aktivOldal}">
+        <div class="page-animate">
           ${pageContent}
         </div>
       `;
@@ -933,35 +1071,35 @@
         extraFields = `
           <div class="field">
             <label>Kitől / Ki tette bele?</label>
-            <input type="text" id="inpKi" value="Zsolt" placeholder="pl. Zsolt, Vivien, Szülők" />
+            <input type="text" id="inpKi" value="${escAttr(state.ujBevKi)}" oninput="state.ujBevKi=this.value;" placeholder="pl. Zsolt, Vivien, Szülők" />
           </div>
         `;
       } else if (aktKat === "Tartozás") {
         extraFields = `
           <div class="even-col field">
-            <div><label>Ki tartozik?</label><input type="text" id="inpKiTart" placeholder="pl. Zsolt" /></div>
-            <div><label>Kinek?</label><input type="text" id="inpKinekTart" placeholder="pl. Vivien" /></div>
+            <div><label>Ki tartozik?</label><input type="text" id="inpKiTart" value="${escAttr(state.ujKiTart)}" oninput="state.ujKiTart=this.value;" placeholder="pl. Zsolt" /></div>
+            <div><label>Kinek?</label><input type="text" id="inpKinekTart" value="${escAttr(state.ujKinekTart)}" oninput="state.ujKinekTart=this.value;" placeholder="pl. Vivien" /></div>
           </div>
         `;
       } else {
         extraFields = `
           <div class="seg-group">
-            <div class="seg-btn ${state.ujKi === "Zsolt" ? "active" : ""}" onclick="playClick(); state.ujKi='Zsolt'; render();">Zsolt</div>
-            <div class="seg-btn ${state.ujKi === "Vivien" ? "active" : ""}" onclick="playClick(); state.ujKi='Vivien'; render();">Vivien</div>
+            <div class="seg-btn ${state.ujKi === "Zsolt" ? "active" : ""}" onclick="playClick(); syncUjInputs(); state.ujKi='Zsolt'; render();">Zsolt</div>
+            <div class="seg-btn ${state.ujKi === "Vivien" ? "active" : ""}" onclick="playClick(); syncUjInputs(); state.ujKi='Vivien'; render();">Vivien</div>
           </div>
         `;
       }
 
       return `
         <div class="seg-group">
-          <div class="seg-btn ${!isBev ? "active" : ""}" onclick="playClick(); state.ujTipus='kiadas'; render();">➖ Kiadás</div>
-          <div class="seg-btn ${isBev ? "active" : ""}" onclick="playClick(); state.ujTipus='bevetel'; render();">➕ Bevétel</div>
+          <div class="seg-btn ${!isBev ? "active" : ""}" onclick="playClick(); syncUjInputs(); state.ujTipus='kiadas'; render();">➖ Kiadás</div>
+          <div class="seg-btn ${isBev ? "active" : ""}" onclick="playClick(); syncUjInputs(); state.ujTipus='bevetel'; render();">➕ Bevétel</div>
         </div>
 
         <div class="sec-title">1. Válassz kategóriát</div>
         <div class="cat-grid ${isBev ? "cols-2" : ""}">
           ${opciok.map(([val, lbl]) => `
-            <div class="cat-chip ${aktKat === val ? "active" : ""}" onclick="playClick(); ${isBev ? `state.ujBevKat='${val}'` : `state.ujKiKat='${val}'`}; render();">
+            <div class="cat-chip ${aktKat === val ? "active" : ""}" onclick="playClick(); syncUjInputs(); ${isBev ? `state.ujBevKat='${val}'` : `state.ujKiKat='${val}'`}; render();">
               ${aktKat === val ? "✓ " : ""}${lbl}
             </div>
           `).join("")}
@@ -971,20 +1109,21 @@
         ${extraFields}
         <div class="field">
           <label>Megnevezés</label>
-          <input type="text" id="inpMegnev" placeholder="${isBev ? "pl. Havi keret, Visszatérítés" : "Mit vettetek? (pl. Lidl, Kávézó)"}" />
+          <input type="text" id="inpMegnev" value="${escAttr(state.ujMegnev)}" oninput="state.ujMegnev=this.value;" placeholder="${isBev ? "pl. Havi keret, Visszatérítés" : "Mit vettetek? (pl. Lidl, Kávézó)"}" />
         </div>
         <div class="two-col field">
-          <div><label>Összeg (Ft)</label><input type="number" inputmode="numeric" id="inpOsszeg" placeholder="pl. 15000" /></div>
-          <div><label>Dátum</label><input type="date" id="inpDatum" value="${todayStr()}" /></div>
+          <div><label>Összeg (Ft)</label><input type="number" inputmode="numeric" id="inpOsszeg" value="${escAttr(state.ujOsszeg)}" oninput="state.ujOsszeg=this.value;" placeholder="pl. 15000" /></div>
+          <div><label>Dátum</label><input type="date" id="inpDatum" value="${escAttr(state.ujDatum || todayStr())}" oninput="state.ujDatum=this.value;" onchange="state.ujDatum=this.value;" /></div>
         </div>
-        <button class="btn-primary" id="btnSaveUj" onclick="submitUjTetel()">🍂 Rögzítés a felhőbe</button>
+        <button class="btn-primary" id="btnSaveUj" onclick="submitUjTetel()">🎄 Rögzítés a felhőbe</button>
       `;
     }
 
     async function submitUjTetel() {
-      const megnev = document.getElementById("inpMegnev").value.trim();
-      const osszeg = Number(document.getElementById("inpOsszeg").value);
-      const datum = document.getElementById("inpDatum").value || todayStr();
+      syncUjInputs();
+      const megnev = state.ujMegnev.trim();
+      const osszeg = Number(state.ujOsszeg);
+      const datum = state.ujDatum || todayStr();
 
       if (["vivien", "szeretlek", "titok", "❤️"].includes(megnev.toLowerCase())) {
         state.titkosMod = true;
@@ -999,11 +1138,11 @@
       let veglegesNev = megnev;
 
       if (isBev) {
-        ki = document.getElementById("inpKi").value.trim();
+        ki = state.ujBevKi.trim();
         if (!ki) { hangeffekt("hiba"); showToast("Add meg, kitől származik! ⚠️"); return; }
       } else if (kat === "Tartozás") {
-        const kiT = document.getElementById("inpKiTart").value.trim();
-        const kinekT = document.getElementById("inpKinekTart").value.trim();
+        const kiT = state.ujKiTart.trim();
+        const kinekT = state.ujKinekTart.trim();
         if (!kiT || !kinekT) { hangeffekt("hiba"); showToast("Írd be mindkét fél nevét! ⚠️"); return; }
         ki = kiT;
         veglegesNev = `${megnev} (${kiT} → ${kinekT})`;
@@ -1017,7 +1156,21 @@
 
       const btn = document.getElementById("btnSaveUj");
       btn.disabled = true; btn.textContent = "Mentés...";
-      await appendRow([datum, ki, kat, veglegesNev, osszeg], `Mentve: ${veglegesNev} (${fmtFt(osszeg)} Ft) 🍂`);
+      const ok = await appendRow(
+        [datum, ki, kat, veglegesNev, osszeg],
+        `Mentve: ${veglegesNev} (${fmtFt(osszeg)} Ft) 🎄`,
+        () => {
+          state.ujMegnev = "";
+          state.ujOsszeg = "";
+          state.ujDatum = "";
+          state.ujKiTart = "";
+          state.ujKinekTart = "";
+        }
+      );
+      if (!ok && btn) {
+        btn.disabled = false;
+        btn.textContent = "🎄 Rögzítés a felhőbe";
+      }
     }
 
     async function saveBalanceSync(aktBal) {
@@ -1110,14 +1263,14 @@
       return `
         ${pillsHtml}
         <div class="glass-card">
-          <div class="glass-header"><span>📌 Havi mérleg</span><span style="color:#94a3b8;">${idoszakCim}</span></div>
+          <div class="glass-header"><span>📌 Havi mérleg</span><span style="color:#cbd5e1;">${idoszakCim}</span></div>
           <div class="kpi-hero-box">
             <div class="kpi-lbl">Időszaki egyenleg</div>
-            <div class="kpi-val" style="font-size:1.35rem; color:${egyenleg >= 0 ? "#34d399" : "#fbbf24"};">${fmtFt(egyenleg)} Ft</div>
+            <div class="kpi-val" style="font-size:1.35rem; color:${egyenleg >= 0 ? "#34d399" : "#fda4af"};">${fmtFt(egyenleg)} Ft</div>
           </div>
           <div class="kpi-two-grid">
             <div class="kpi-mini-box"><div class="kpi-lbl">➕ Bevétel</div><div class="kpi-val" style="color:#6ee7b7;">${fmtFt(osszBev)} Ft</div></div>
-            <div class="kpi-mini-box"><div class="kpi-lbl">➖ Kiadás</div><div class="kpi-val" style="color:#fcd34d;">${fmtFt(osszKi)} Ft</div></div>
+            <div class="kpi-mini-box"><div class="kpi-lbl">➖ Kiadás</div><div class="kpi-val" style="color:#fde68a;">${fmtFt(osszKi)} Ft</div></div>
           </div>
         </div>
         <div class="pills-row">
@@ -1132,7 +1285,7 @@
     // --- 3. ALBÉRLET ---
     function renderAlberlet() {
       const ma = new Date();
-      const maPrefix = ma.toISOString().slice(0, 7);
+      const maPrefix = todayStr().slice(0, 7);
       const beallRows = state.rows.filter(r => r.kat === "Albérlet: Beállítás");
       let berletiDij = 0, kaucio = 0, fizNap = 10, foberlo = "", megj = "";
 
@@ -1156,19 +1309,20 @@
 
       let subHtml = "";
       if (state.albAlNezet === "befizetes") {
+        const osszVal = state.albOsszeg !== null ? state.albOsszeg : (berletiDij || "");
         subHtml = `
           <div class="sec-title">🏠 Lakhatás / Bérleti díj befizetése</div>
           <div class="seg-group">
-            <div class="seg-btn ${state.albKi === "Zsolt" ? "active" : ""}" onclick="playClick(); state.albKi='Zsolt'; render();">Zsolt</div>
-            <div class="seg-btn ${state.albKi === "Vivien" ? "active" : ""}" onclick="playClick(); state.albKi='Vivien'; render();">Vivien</div>
+            <div class="seg-btn ${state.albKi === "Zsolt" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albKi='Zsolt'; render();">Zsolt</div>
+            <div class="seg-btn ${state.albKi === "Vivien" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albKi='Vivien'; render();">Vivien</div>
           </div>
-          <div class="field"><label>Megjegyzés</label><input type="text" id="albMegj" placeholder="pl. ${ma.getFullYear()}. ${HONAP_NEVEK[ma.getMonth()]} havi lakhatás" /></div>
+          <div class="field"><label>Megjegyzés</label><input type="text" id="albMegj" value="${escAttr(state.albMegj)}" oninput="state.albMegj=this.value;" placeholder="pl. ${ma.getFullYear()}. ${HONAP_NEVEK[ma.getMonth()]} havi lakhatás" /></div>
           <div class="two-col field">
-            <div><label>Összeg (Ft)</label><input type="number" inputmode="numeric" id="albOsszeg" value="${berletiDij || ""}" /></div>
-            <div><label>Dátum</label><input type="date" id="albDatum" value="${todayStr()}" /></div>
+            <div><label>Összeg (Ft)</label><input type="number" inputmode="numeric" id="albOsszeg" value="${escAttr(osszVal)}" oninput="state.albOsszeg=this.value;" /></div>
+            <div><label>Dátum</label><input type="date" id="albDatum" value="${escAttr(state.albDatum || todayStr())}" oninput="state.albDatum=this.value;" onchange="state.albDatum=this.value;" /></div>
           </div>
           <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; margin:8px 0;">
-            <input type="checkbox" id="albKasszabol" checked style="width:20px; min-height:20px;" />
+            <input type="checkbox" id="albKasszabol" ${state.albKasszabol ? "checked" : ""} onchange="state.albKasszabol=this.checked;" style="width:20px; min-height:20px;" />
             💰 Levonom a közös kasszából is
           </label>
           <button class="btn-primary" onclick="submitAlbBefiz()">🏠 Lakhatás befizetés mentése</button>
@@ -1214,11 +1368,11 @@
         subHtml = list.slice(0, 20).map((r, idx) => renderTxCard(r, idx)).join("") || "Még nincs albérleti tétel.";
       } else {
         subHtml = `
-          <div class="field"><label>Havi bérleti díj (Ft)</label><input type="number" id="setBerleti" value="${berletiDij || ""}" /></div>
-          <div class="field"><label>Letett kaució (Ft)</label><input type="number" id="setKaucio" value="${kaucio || ""}" /></div>
-          <div class="field"><label>Fizetési határnap (nap)</label><input type="number" id="setNap" value="${fizNap}" /></div>
-          <div class="field"><label>Főbérlő neve / tel</label><input type="text" id="setFob" value="${foberlo}" /></div>
-          <div class="field"><label>Megjegyzés</label><input type="text" id="setMegj" value="${megj}" /></div>
+          <div class="field"><label>Havi bérleti díj (Ft)</label><input type="number" id="setBerleti" value="${escAttr(berletiDij || "")}" /></div>
+          <div class="field"><label>Letett kaució (Ft)</label><input type="number" id="setKaucio" value="${escAttr(kaucio || "")}" /></div>
+          <div class="field"><label>Fizetési határnap (nap)</label><input type="number" id="setNap" value="${escAttr(fizNap)}" /></div>
+          <div class="field"><label>Főbérlő neve / tel</label><input type="text" id="setFob" value="${escAttr(foberlo)}" /></div>
+          <div class="field"><label>Megjegyzés</label><input type="text" id="setMegj" value="${escAttr(megj)}" /></div>
           <button class="btn-primary" onclick="submitAlbAdatok()">💾 Lakás adatainak mentése</button>
         `;
       }
@@ -1230,7 +1384,7 @@
             ${fizetve ? `<span class="badge-ok">✅ E havi OK</span>` : `<span class="badge-warn">⏳ Esedékes: ${fizNap}.</span>`}
           </div>
           <div class="kpi-two-grid">
-            <div class="kpi-mini-box"><div class="kpi-lbl">🔑 Bérleti díj</div><div class="kpi-val" style="color:#fbbf24;">${fmtFt(berletiDij)} Ft</div></div>
+            <div class="kpi-mini-box"><div class="kpi-lbl">🔑 Bérleti díj</div><div class="kpi-val" style="color:#fde68a;">${fmtFt(berletiDij)} Ft</div></div>
             <div class="kpi-mini-box"><div class="kpi-lbl">📅 E havi lakhatás</div><div class="kpi-val" style="color:#34d399;">${fmtFt(ehaviSum)} Ft</div></div>
             <div class="kpi-mini-box"><div class="kpi-lbl">🛡️ Kaució</div><div class="kpi-val" style="color:#7dd3fc;">${fmtFt(kaucio)} Ft</div></div>
             <div class="kpi-mini-box"><div class="kpi-lbl">📊 Összes kiadás</div><div class="kpi-val">${fmtFt(osszAlbSum)} Ft</div></div>
@@ -1240,24 +1394,30 @@
         </div>
 
         <div class="pills-row">
-          <div class="pill-btn ${state.albAlNezet === "befizetes" ? "active" : ""}" onclick="playClick(); state.albAlNezet='befizetes'; render();">💳 Befizetés</div>
-          <div class="pill-btn ${state.albAlNezet === "ora" ? "active" : ""}" onclick="playClick(); state.albAlNezet='ora'; render();">⚡ Mérőórák</div>
-          <div class="pill-btn ${state.albAlNezet === "naplo" ? "active" : ""}" onclick="playClick(); state.albAlNezet='naplo'; render();">📜 Napló</div>
-          <div class="pill-btn ${state.albAlNezet === "adatok" ? "active" : ""}" onclick="playClick(); state.albAlNezet='adatok'; render();">⚙️ Adatok</div>
+          <div class="pill-btn ${state.albAlNezet === "befizetes" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albAlNezet='befizetes'; render();">💳 Befizetés</div>
+          <div class="pill-btn ${state.albAlNezet === "ora" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albAlNezet='ora'; render();">⚡ Mérőórák</div>
+          <div class="pill-btn ${state.albAlNezet === "naplo" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albAlNezet='naplo'; render();">📜 Napló</div>
+          <div class="pill-btn ${state.albAlNezet === "adatok" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albAlNezet='adatok'; render();">⚙️ Adatok</div>
         </div>
         <div class="page-animate">${subHtml}</div>
       `;
     }
 
     async function submitAlbBefiz() {
+      syncAlbBefizInputs();
       const osszeg = Number(document.getElementById("albOsszeg").value);
-      const datum = document.getElementById("albDatum").value || todayStr();
-      const megj = document.getElementById("albMegj").value.trim();
-      const kasszabol = document.getElementById("albKasszabol").checked;
+      const datum = state.albDatum || todayStr();
+      const megj = state.albMegj.trim();
+      const kasszabol = state.albKasszabol;
       if (osszeg <= 0) { hangeffekt("hiba"); showToast("Adj meg összeget!"); return; }
       const nev = "Albérlet: Lakhatás" + (megj ? ` (${megj})` : "");
       const kat = kasszabol ? "Lakhatás & Rezsi" : "Albérlet: Csak napló";
-      await appendRow([datum, state.albKi, kat, nev, osszeg], "Lakhatás mentve! 🏠");
+      await appendRow([datum, state.albKi, kat, nev, osszeg], "Lakhatás mentve! 🏠", () => {
+        state.albMegj = "";
+        state.albOsszeg = null;
+        state.albDatum = "";
+        state.albKasszabol = true;
+      });
     }
 
     async function submitOra() {
@@ -1283,7 +1443,7 @@
     function renderHitel() {
       const keretek = state.rows.filter(r => r.kat === "Hitel: Keret");
       const torlesztesek = state.rows.filter(r => r.kat === "Hitel: Törlesztés");
-      const maPrefix = new Date().toISOString().slice(0, 7);
+      const maPrefix = todayStr().slice(0, 7);
 
       const cards = keretek.map((h, idx) => {
         const reszek = h.megnev.split("|").map(s => s.trim());
@@ -1303,7 +1463,7 @@
         return `<div class="glass-card" style="animation-delay:${idx * 0.06}s;">
           <div class="glass-header"><span>🏦 ${nev}</span><span>${pct}%</span></div>
           <div class="kpi-two-grid">
-            <div class="kpi-mini-box"><div class="kpi-lbl">Hátralévő tartozás</div><div class="kpi-val" style="color:#fbbf24;">${fmtFt(hatralevo)} Ft</div></div>
+            <div class="kpi-mini-box"><div class="kpi-lbl">Hátralévő tartozás</div><div class="kpi-val" style="color:#fde68a;">${fmtFt(hatralevo)} Ft</div></div>
             <div class="kpi-mini-box"><div class="kpi-lbl">E havi törlesztés</div><div class="kpi-val" style="color:#34d399;">${fmtFt(ehavi)} Ft</div></div>
           </div>
           <div class="prog-bg"><div class="prog-fill" style="width:${pct}%"></div></div>
@@ -1318,7 +1478,7 @@
           <div class="glass-card">
             <div class="glass-header"><span>💸 Törlesztés rögzítése</span></div>
             <div class="field"><label>Melyik hitelhez?</label>
-              <select id="hitelValaszt">${hNevek.map(n => `<option value="${n}">${n}</option>`).join("")}</select>
+              <select id="hitelValaszt">${hNevek.map(n => `<option value="${escAttr(n)}">${n}</option>`).join("")}</select>
             </div>
             <div class="two-col field">
               <div><label>Összeg (Ft)</label><input type="number" id="hitelOsszeg" placeholder="pl. 50000" /></div>
@@ -1341,9 +1501,9 @@
     // --- 5. NAPLÓ ---
     function renderTxCard(r, idx = 0) {
       const aktiv = state.torlesSor === r.sheetRow;
-      let cls = "tx-item", col = "#fbbf24", pre = "−", katLbl = r.kat;
+      let cls = "tx-item", col = "#fde68a", pre = "−", katLbl = r.kat;
       if (r.kat.startsWith("Bevétel:")) { cls += " tx-bev"; col = "#34d399"; pre = "+"; katLbl = r.kat.replace("Bevétel: ", ""); }
-      else if (r.kat === "Egyenleg: Korrekció") { cls += " tx-korr"; col = "#5eead4"; pre = r.osszeg > 0 ? "+" : ""; katLbl = "Korrekció"; }
+      else if (r.kat === "Egyenleg: Korrekció") { cls += " tx-korr"; col = "#fde047"; pre = r.osszeg > 0 ? "+" : ""; katLbl = "Korrekció"; }
       else if (r.kat.startsWith("Hitel:")) { cls += " tx-hitel"; col = "#7dd3fc"; pre = ""; }
       else if (r.kat.startsWith("Albérlet:")) { cls += " tx-alb"; col = "#d8b4fe"; pre = ""; }
       else if (r.kat === "Tartozás") { cls += " tx-tart"; col = "#fda4af"; pre = ""; }
@@ -1353,10 +1513,15 @@
       const delay = Math.min(idx * 0.025, 0.35);
       return `
         <div class="tx-row-wrap" style="animation-delay:${delay}s;">
-          <div class="${cls}">
+          <div class="${cls}" ${aktiv ? `onclick="playClick(); state.torlesSor=null; render();"` : ""}>
             <div style="min-width:0;">
               <div class="tx-name">${nev}</div>
-              <div class="tx-sub"><span class="tx-tag">${katLbl}</span><span>${r.ki}</span><span>• ${r.datum}</span></div>
+              <div class="tx-sub">
+                <span class="tx-tag">${katLbl}</span>
+                <span>${r.ki}</span>
+                <span>• ${r.datum}</span>
+                ${aktiv ? `<span style="color:#fecdd3;">• mégse: koppints ide</span>` : ""}
+              </div>
             </div>
             <div class="tx-val" style="color:${col};">${pre}${fmtFt(r.osszeg)} Ft</div>
           </div>
@@ -1368,8 +1533,7 @@
       `;
     }
 
-    function renderNaplo() {
-      const szurok = ["Összes", "➖ Kiadások", "➕ Bevételek", "🏠 Albérlet", "💸 Tartozások", "🏦 Hitelek", "⚖️ Korrekciók"];
+    function getNaploResultsHtml() {
       let list = [...state.rows].reverse();
 
       if (state.naploSzuro === "➖ Kiadások") list = list.filter(r => !r.kat.startsWith("Bevétel:") && !KIZART_KATEGORIAK.includes(r.kat));
@@ -1385,20 +1549,33 @@
       }
 
       const ossz = list.reduce((s, r) => s + r.osszeg, 0);
-
       return `
-        <div class="pills-row">
-          ${szurok.map(sz => `<div class="pill-btn ${state.naploSzuro === sz ? "active" : ""}" onclick="playClick(); state.naploSzuro='${sz}'; render();">${sz}</div>`).join("")}
-        </div>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <input type="text" placeholder="🔍 Keresés név, kategória, dátum..." value="${state.naploKereso}" oninput="state.naploKereso=this.value; render();" />
-          <button class="del-btn" style="width:52px;" onclick="hangeffekt('frissites'); showToast('Frissítve! 🔄'); loadData();">🔄</button>
-        </div>
-        <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:10px;">📋 <b>${list.length} tétel</b> • Összesen: <b>${fmtFt(ossz)} Ft</b></div>
+        <div style="font-size:0.78rem; color:#cbd5e1; margin-bottom:10px;">📋 <b>${list.length} tétel</b> • Összesen: <b>${fmtFt(ossz)} Ft</b></div>
         ${list.slice(0, 35).map((r, idx) => renderTxCard(r, idx)).join("") || '<div class="glass-card">Nincs találat.</div>'}
       `;
     }
 
+    function updateNaploResults() {
+      const el = document.getElementById("naploResults");
+      if (el) el.innerHTML = getNaploResultsHtml();
+    }
+
+    function renderNaplo() {
+      const szurok = ["Összes", "➖ Kiadások", "➕ Bevételek", "🏠 Albérlet", "💸 Tartozások", "🏦 Hitelek", "⚖️ Korrekciók"];
+
+      return `
+        <div class="pills-row">
+          ${szurok.map(sz => `<div class="pill-btn ${state.naploSzuro === sz ? "active" : ""}" onclick="playClick(); state.naploSzuro='${sz}'; state.torlesSor=null; render();">${sz}</div>`).join("")}
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <input type="text" placeholder="🔍 Keresés név, kategória, dátum..." value="${escAttr(state.naploKereso)}" oninput="state.naploKereso=this.value; updateNaploResults();" />
+          <button class="del-btn" style="width:52px;" onclick="hangeffekt('frissites'); showToast('Frissítve! 🔄'); loadData();">🔄</button>
+        </div>
+        <div id="naploResults">${getNaploResultsHtml()}</div>
+      `;
+    }
+
+    initSnow();
     loadData();
   </script>
 </body>
