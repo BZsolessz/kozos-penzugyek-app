@@ -1,4 +1,4 @@
-const CACHE_NAME = "kozos-penzugyek-v14";
+const CACHE_NAME = "kozos-penzugyek-v15";
 const APP_SHELL = [
   "./",
   "./index.html",
