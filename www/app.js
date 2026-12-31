@@ -1535,6 +1535,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
         ["datum", "🎉", "Dátumok", 0],
         ["ora", "⚡", "Mérőórák", 0],
         ["hitel", "🏦", "Hitelek", 0],
+        ["extrak", "🚀", "Extrák", 0],
         ["beall", "⚙️", "Adatok", 0]
       ];
       let sub = state.otthonTab === "alb" ? renderAlberletSub()
@@ -1545,6 +1546,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
         : state.otthonTab === "datum" ? renderDatumokSub()
         : state.otthonTab === "ora" ? renderOraSub()
         : state.otthonTab === "hitel" ? renderHitelSub()
+        : state.otthonTab === "extrak" ? (typeof renderExtrakSub === "function" ? renderExtrakSub() : "")
         : renderAlbBeallSub();
       return `<div class="subtab-grid stagger" style="--i:0;">${tabs.map(([k, ico, lbl, badge]) => `
         <div class="subtab-card rpl ${state.otthonTab === k ? "active" : ""}" onclick="playSound('tab'); state.otthonTab='${k}'; render();">
