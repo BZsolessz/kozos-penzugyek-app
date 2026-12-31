@@ -1,7 +1,9 @@
-const CACHE_NAME = "kozos-penzugyek-v12";
+const CACHE_NAME = "kozos-penzugyek-v13";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./styles.css",
+  "./app.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
