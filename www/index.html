@@ -420,21 +420,88 @@
     .cat-bar-fill { height: 100%; border-radius: 999px; transform-origin: left; animation: barGrow 0.75s var(--smooth) both; }
     .pct-badge { font-size: 0.64rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--text-2); margin-left: 5px; }
 
-    /* Pills & Segmented */
+    /* Navigációs tab-rács és csomagolt szűrő chipek */
     .pills-row {
-      display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 8px 2px; margin-bottom: 10px;
-      scrollbar-width: none; -webkit-overflow-scrolling: touch;
-      mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
-      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+      display: flex; flex-wrap: wrap; gap: 7px; padding: 2px 0 4px 0; margin-bottom: 12px;
     }
-    .pills-row::-webkit-scrollbar { display: none; }
     .pill {
       flex: 0 0 auto;
-      padding: 8px 15px; border-radius: 999px; white-space: nowrap;
+      padding: 8px 13px; border-radius: 999px; white-space: nowrap;
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--text-2); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      color: var(--text-2); font-size: 0.77rem; font-weight: 700; cursor: pointer;
       transition: transform 0.2s var(--spring), background 0.2s ease, border-color 0.2s ease;
     }
+    .subtab-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .subtab-card {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 10px 4px; min-height: 62px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-2); font-size: 0.69rem; font-weight: 700; text-align: center;
+      cursor: pointer; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.2s var(--spring), background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .subtab-card:active { transform: scale(0.92); }
+    .subtab-card .st-ico { font-size: 1.2rem; line-height: 1; }
+    .subtab-card .st-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .subtab-card.active {
+      background: linear-gradient(135deg, rgba(16,185,129,0.24), rgba(6,182,212,0.18));
+      border-color: rgba(52,211,153,0.58); color: #ffffff;
+      box-shadow: 0 6px 18px rgba(16,185,129,0.16);
+    }
+    body.theme-festive .subtab-card.active {
+      background: linear-gradient(135deg, rgba(225,29,72,0.34), rgba(4,120,87,0.30));
+      border-color: rgba(251,191,36,0.62); color: #fde68a;
+    }
+    body.theme-sunset .subtab-card.active {
+      background: linear-gradient(135deg, rgba(249,115,22,0.32), rgba(236,72,153,0.24));
+      border-color: rgba(251,146,60,0.62); color: #fed7aa;
+    }
+    .st-badge {
+      position: absolute; top: 5px; right: 5px;
+      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+      background: var(--accent); color: #03130d;
+      font-size: 0.60rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    body.theme-festive .st-badge, body.theme-sunset .st-badge { color: #fff; }
+    .month-bar {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .month-stepper {
+      flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 5px 6px;
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .month-nav-btn {
+      width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: var(--text);
+      font-size: 1.05rem; font-weight: 800; line-height: 1;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.16s var(--spring), opacity 0.2s ease;
+    }
+    .month-nav-btn:active { transform: scale(0.88); }
+    .month-nav-btn:disabled { opacity: 0.28; cursor: default; }
+    .month-label {
+      font-size: 0.88rem; font-weight: 800; color: var(--text);
+      text-align: center; flex: 1; white-space: nowrap; text-transform: capitalize;
+    }
+    .month-all-btn {
+      flex: 0 0 auto; min-height: 46px; padding: 0 14px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-2); font-size: 0.78rem; font-weight: 800; cursor: pointer;
+      transition: transform 0.18s var(--spring), background 0.2s ease, border-color 0.2s ease;
+    }
+    .month-all-btn:active { transform: scale(0.92); }
+    .month-all-btn.active {
+      background: linear-gradient(135deg, rgba(16,185,129,0.26), rgba(6,182,212,0.22));
+      border-color: rgba(52,211,153,0.58); color: #fff;
+    }
+    body.theme-festive .month-all-btn.active { background: rgba(225,29,72,0.32); border-color: rgba(251,191,36,0.58); color: #fde68a; }
+    body.theme-sunset .month-all-btn.active { background: rgba(249,115,22,0.28); border-color: rgba(251,146,60,0.58); color: #fed7aa; }
     .pill:active { transform: scale(0.91); }
     .pill.active { background: linear-gradient(135deg, rgba(16,185,129,0.26), rgba(6,182,212,0.22)); border-color: rgba(52,211,153,0.55); color: #fff; }
     body.theme-festive .pill.active { background: rgba(225,29,72,0.28); border-color: rgba(251,191,36,0.55); color: #fde68a; }
@@ -1814,10 +1881,21 @@
         </section>` : ""}`;
       }
 
+      const curIdx = honapok.indexOf(state.statIdoszak);
+      const isAll = state.statIdoszak === "OSSZES";
+      const hasPrev = !isAll && curIdx >= 0 && curIdx < honapok.length - 1;
+      const hasNext = !isAll && curIdx > 0;
+      const prevYmBtn = hasPrev ? honapok[curIdx + 1] : "";
+      const nextYmBtn = hasNext ? honapok[curIdx - 1] : "";
+
       return `
-        <div class="pills-row stagger" style="--i:0;">
-          ${honapok.map(h => `<div class="pill rpl ${state.statIdoszak === h ? "active" : ""}" onclick="playSound('tap'); state.statIdoszak='${h}'; state.highlightCat=null; render();">${honapCimke(h)}</div>`).join("")}
-          <div class="pill rpl ${state.statIdoszak === "OSSZES" ? "active" : ""}" onclick="playSound('tap'); state.statIdoszak='OSSZES'; state.highlightCat=null; render();">Összes</div>
+        <div class="month-bar stagger" style="--i:0;">
+          <div class="month-stepper">
+            <button class="month-nav-btn rpl" ${hasPrev ? "" : "disabled"} onclick="playSound('tap'); state.statIdoszak='${prevYmBtn}'; state.highlightCat=null; render();" aria-label="Előző hónap">‹</button>
+            <div class="month-label">${isAll ? "Minden hónap" : honapCimke(state.statIdoszak)}</div>
+            <button class="month-nav-btn rpl" ${hasNext ? "" : "disabled"} onclick="playSound('tap'); state.statIdoszak='${nextYmBtn}'; state.highlightCat=null; render();" aria-label="Következő hónap">›</button>
+          </div>
+          <button class="month-all-btn rpl ${isAll ? "active" : ""}" onclick="playSound('tap'); state.statIdoszak='${isAll ? (honapok[0] || todayStr().slice(0, 7)) : "OSSZES"}'; state.highlightCat=null; render();">Összes</button>
         </div>
         <section class="card stagger" style="--i:1;">
           <div class="card-head" style="margin-bottom:4px;">
@@ -1861,7 +1939,17 @@
       return { berletiDij, kaucio, fizNap, foberlo, megj };
     }
     function renderOtthon() {
-      const tabs = [["alb", "🏠 Albérlet"], ["cel", "🎯 Célok"], ["fix", "🔁 Fixek"], ["lista", "🛒 Lista"], ["ora", "⚡ Mérőórák"], ["hitel", "🏦 Hitelek"], ["beall", "⚙️ Adatok"]];
+      const shopCount = getShoppingList().length;
+      const fixDue = getRecurring().filter(f => !f.paidThisMonth).length;
+      const tabs = [
+        ["alb", "🏠", "Albérlet", 0],
+        ["cel", "🎯", "Célok", 0],
+        ["fix", "🔁", "Fixek", fixDue],
+        ["lista", "🛒", "Lista", shopCount],
+        ["ora", "⚡", "Mérőórák", 0],
+        ["hitel", "🏦", "Hitelek", 0],
+        ["beall", "⚙️", "Adatok", 0]
+      ];
       let sub = state.otthonTab === "alb" ? renderAlberletSub()
         : state.otthonTab === "cel" ? renderCelokSub()
         : state.otthonTab === "fix" ? renderFixekSub()
@@ -1869,7 +1957,12 @@
         : state.otthonTab === "ora" ? renderOraSub()
         : state.otthonTab === "hitel" ? renderHitelSub()
         : renderAlbBeallSub();
-      return `<div class="pills-row stagger" style="--i:0;">${tabs.map(([k, lbl]) => `<div class="pill rpl ${state.otthonTab === k ? "active" : ""}" onclick="playSound('tab'); state.otthonTab='${k}'; render();">${lbl}</div>`).join("")}</div>${sub}`;
+      return `<div class="subtab-grid stagger" style="--i:0;">${tabs.map(([k, ico, lbl, badge]) => `
+        <div class="subtab-card rpl ${state.otthonTab === k ? "active" : ""}" onclick="playSound('tab'); state.otthonTab='${k}'; render();">
+          ${badge > 0 ? `<span class="st-badge tabular">${badge}</span>` : ""}
+          <span class="st-ico">${ico}</span>
+          <span class="st-lbl">${lbl}</span>
+        </div>`).join("")}</div>${sub}`;
     }
     function renderCelokSub() {
       const goals = getGoals();
