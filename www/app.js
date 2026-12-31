@@ -6,6 +6,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
     const SOUND_KEY = "kp_sound";
     const OWNER_KEY = "kp_owner";
     const EUR_RATE_KEY = "kp_eur_rate";
+    const EUR_RATE_META_KEY = "kp_eur_rate_meta";
     const CUSTOM_CATS_KEY = "kp_custom_cats";
 
     const HONAP_NEVEK = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
@@ -79,6 +80,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
       ujDatum: "",
       ujCurrency: "HUF",
       eurRate: Number(localStorage.getItem(EUR_RATE_KEY)) || 405,
+      eurRateUpdated: (() => { try { return localStorage.getItem(EUR_RATE_META_KEY) || ""; } catch (e) { return ""; } })(),
+      eurRateLoading: false,
       customCats: (() => { try { const a = JSON.parse(localStorage.getItem(CUSTOM_CATS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(),
       statIdoszak: null,
       statSub: "kiadas",
@@ -382,11 +385,55 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
       if (state.soundOn) playSound("toggle");
       renderSheet();
     }
+    async function fetchLiveEurRate(force = false) {
+      if (state.eurRateLoading) return;
+      if (!force && state.eurRateUpdated) {
+        const ageMs = Date.now() - new Date(state.eurRateUpdated).getTime();
+        if (!isNaN(ageMs) && ageMs < 6 * 3600 * 1000) return;
+      }
+      state.eurRateLoading = true;
+      try {
+        let rate = null;
+        try {
+          const r1 = await fetch("https://api.frankfurter.app/latest?from=EUR&to=HUF");
+          if (r1.ok) {
+            const d1 = await r1.json();
+            if (d1 && d1.rates && Number.isFinite(Number(d1.rates.HUF))) rate = Number(d1.rates.HUF);
+          }
+        } catch (e) {}
+        if (!rate) {
+          const r2 = await fetch("https://open.er-api.com/v6/latest/EUR");
+          if (r2.ok) {
+            const d2 = await r2.json();
+            if (d2 && d2.rates && Number.isFinite(Number(d2.rates.HUF))) rate = Number(d2.rates.HUF);
+          }
+        }
+        if (rate && rate > 100 && rate < 2000) {
+          state.eurRate = Math.round(rate * 100) / 100;
+          state.eurRateUpdated = new Date().toISOString();
+          try {
+            localStorage.setItem(EUR_RATE_KEY, String(state.eurRate));
+            localStorage.setItem(EUR_RATE_META_KEY, state.eurRateUpdated);
+          } catch (e) {}
+          updateCurrPreview();
+          if (state.activeSheet === "settings") renderSheet(false);
+          if (force) showToast(`Aktuális árfolyam: 1 € = ${state.eurRate.toFixed(2).replace(".", ",")} Ft`);
+        } else if (force) {
+          showToast("Nem sikerült frissíteni az EUR árfolyamot ⚠️");
+        }
+      } finally {
+        state.eurRateLoading = false;
+      }
+    }
     function toggleCurrency() {
       playSound("toggle");
       syncAddForm();
       state.ujCurrency = state.ujCurrency === "EUR" ? "HUF" : "EUR";
+      if (state.ujCurrency === "EUR") fetchLiveEurRate(false);
       renderSheet(false);
+    }
+    function fmtEurRate(r) {
+      return Number(r || 0).toFixed(2).replace(".", ",");
     }
     function updateCurrPreview() {
       const el = document.getElementById("currPreview");
@@ -394,16 +441,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
       if (state.ujCurrency !== "EUR") { el.textContent = ""; return; }
       const amt = parsePositiveAmount(state.ujOsszeg);
       const huf = amt !== null ? Math.round(amt * state.eurRate) : 0;
-      el.textContent = amt !== null ? `≈ ${fmtNum(huf)} Ft (1 € = ${fmtNum(state.eurRate)} Ft)` : `1 € = ${fmtNum(state.eurRate)} Ft`;
-    }
-    function saveEurRate() {
-      const inp = document.getElementById("inpEurRate");
-      const val = parsePositiveAmount(inp ? inp.value : "");
-      if (val === null) { playSound("error"); showToast("Érvényes árfolyamot adj meg!"); return; }
-      state.eurRate = val;
-      try { localStorage.setItem(EUR_RATE_KEY, String(val)); } catch (e) {}
-      playSound("success");
-      showToast(`EUR árfolyam: ${fmtNum(val)} Ft`);
+      el.textContent = amt !== null ? `≈ ${fmtNum(huf)} Ft (1 € = ${fmtEurRate(state.eurRate)} Ft)` : `1 € = ${fmtEurRate(state.eurRate)} Ft (élő árfolyam)`;
     }
     function addCustomCat() {
       const eInp = document.getElementById("inpCatEmoji");
@@ -1588,7 +1626,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
         const opciok = isBev ? BEVETEL_OPCIOK : getKiadasOpciok();
         const isEur = state.ujCurrency === "EUR";
         const curAmt = parsePositiveAmount(state.ujOsszeg);
-        const eurPreview = isEur ? (curAmt !== null ? `≈ ${fmtNum(Math.round(curAmt * state.eurRate))} Ft (1 € = ${fmtNum(state.eurRate)} Ft)` : `1 € = ${fmtNum(state.eurRate)} Ft`) : "";
+        const eurPreview = isEur ? (curAmt !== null ? `≈ ${fmtNum(Math.round(curAmt * state.eurRate))} Ft (1 € = ${fmtEurRate(state.eurRate)} Ft)` : `1 € = ${fmtEurRate(state.eurRate)} Ft (élő árfolyam)`) : "";
         const aktKat = isBev ? state.ujBevKat : state.ujKiKat;
         const extra = isBev
           ? `<div class="field"><label>Kitől / Ki tette bele?</label><input type="text" id="inpKi" value="${escAttr(state.ujBevKi)}" oninput="state.ujBevKi=this.value;" placeholder="pl. Zsolt, Vivien" /></div>`
@@ -1701,7 +1739,16 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
             <div class="theme-opt rpl ${state.theme === "festive" ? "active" : ""}" onclick="setTheme('festive')"><div class="theme-swatch" style="background:linear-gradient(135deg,#e11d48,#fbbf24,#10b981);"></div>Karácsony</div>
           </div>
           <button class="btn-secondary rpl" style="margin-top:0;" onclick="toggleSound()">${state.soundOn ? "🔊 Hangeffektek: BE" : "🔇 Hangeffektek: KI"}</button>
-          <div class="field" style="margin-top:12px;"><label>💶 EUR árfolyam (Ft / 1 €)</label><div class="search-row" style="margin-bottom:0;"><input type="number" id="inpEurRate" value="${escAttr(state.eurRate)}" /><button class="btn-secondary rpl" style="width:92px; margin-top:0;" onclick="saveEurRate()">Mentés</button></div></div>
+          <div class="field" style="margin-top:12px;">
+            <label>💶 Élő EUR árfolyam (nem szerkeszthető)</label>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 13px; border-radius:13px; background:rgba(255,255,255,0.045); border:1px solid var(--border);">
+              <div>
+                <div class="tabular" style="font-size:0.95rem; font-weight:800; color:var(--text);">1 € = ${fmtEurRate(state.eurRate)} Ft</div>
+                <div style="font-size:0.69rem; color:var(--muted);">${state.eurRateUpdated ? `Frissítve: ${formatSyncTime(state.eurRateUpdated)}` : "Automatikus frissítés"}</div>
+              </div>
+              <button class="icon-btn rpl" style="width:36px; height:36px;" title="Árfolyam frissítése" onclick="playSound('refresh'); fetchLiveEurRate(true);">${ICONS.refresh}</button>
+            </div>
+          </div>
           <div class="field" style="margin-top:10px;">
             <label>🏷️ Saját kiadási kategóriák</label>
             <div class="search-row" style="margin-bottom:0;">
@@ -1876,6 +1923,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
     // --- INIT ---
     applyTheme();
     initSnow();
+    fetchLiveEurRate(false);
     if (loadCache()) render();
     if (!state.apiToken) {
       state.activeSheet = "tokenPrompt";
