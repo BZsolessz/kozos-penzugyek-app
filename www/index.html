@@ -421,12 +421,18 @@
     .pct-badge { font-size: 0.64rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--text-2); margin-left: 5px; }
 
     /* Pills & Segmented */
-    .pills-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .pills-row {
+      display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 8px 2px; margin-bottom: 10px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+    }
     .pills-row::-webkit-scrollbar { display: none; }
     .pill {
-      padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+      flex: 0 0 auto;
+      padding: 8px 15px; border-radius: 999px; white-space: nowrap;
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--text-2); font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      color: var(--text-2); font-size: 0.78rem; font-weight: 700; cursor: pointer;
       transition: transform 0.2s var(--spring), background 0.2s ease, border-color 0.2s ease;
     }
     .pill:active { transform: scale(0.91); }
@@ -642,8 +648,8 @@
       position: fixed; inset: 0; background: rgba(2, 5, 10, 0.72);
       backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
       z-index: 800; display: flex; align-items: flex-end; justify-content: center;
-      animation: fadeIn 0.2s ease both;
     }
+    .sheet-backdrop.anim { animation: fadeIn 0.2s ease both; }
     .sheet {
       width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
       background: linear-gradient(180deg, rgba(16, 23, 36, 0.99), rgba(9, 13, 21, 0.99));
@@ -651,8 +657,8 @@
       border-radius: 30px 30px 0 0;
       padding: 10px 16px calc(22px + env(safe-area-inset-bottom)) 16px;
       box-shadow: 0 -24px 60px rgba(0,0,0,0.62);
-      animation: sheetPop 0.34s var(--spring) both;
     }
+    .sheet.anim { animation: sheetPop 0.30s var(--spring) both; }
     .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.24); margin: 0 auto 12px auto; }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .sheet-title { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -1362,6 +1368,8 @@
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+    let sheetMountedFor = null;
+
     function openSheet(name, payload = null) {
       playSound("sheetOpen");
       state.confirmDeleteRow = null;
@@ -1377,11 +1385,12 @@
         state.editTx = { ...tx };
       }
       state.activeSheet = name;
-      renderSheet();
+      renderSheet(true);
     }
     function closeSheet() {
       playSound("sheetClose");
       state.activeSheet = null; state.editTx = null; state.confirmDeleteRow = null;
+      sheetMountedFor = null;
       renderSheet();
     }
     function syncAddForm() {
@@ -1793,16 +1802,52 @@
     function updateNaploResults() { const el = document.getElementById("naploResults"); if (el) el.innerHTML = getNaploResultsHtml(); }
     function renderNaplo() {
       const sz = ["Összes", "Kiadások", "Bevételek", "Albérlet", "Tartozások", "Hitelek", "Korrekciók"];
-      return `<div class="pills-row stagger" style="--i:0;">${sz.map(s => `<div class="pill rpl ${state.naploSzuro === s ? "active" : ""}" onclick="playSound('tap'); state.naploSzuro='${s}'; state.naploLimit=35; render();">${s}</div>`).join("")}</div>
+      return `<div class="pills-row stagger" style="--i:0;">${sz.map(s => `<div class="pill rpl ${state.naploSzuro === s ? "active" : ""}" onclick="playSound('tap'); state.naploSzuro='${s}'; state.naploLimit=35; renderNaploFilter('${s}');">${s}</div>`).join("")}</div>
         <div class="search-row stagger" style="--i:1;"><div class="search-input-wrap">${ICONS.search}<input type="text" placeholder="Keresés név, kategória, dátum..." value="${escAttr(state.naploKereso)}" oninput="state.naploKereso=this.value; state.naploLimit=35; updateNaploResults();" /></div>
         <button class="icon-btn rpl" style="width:44px; height:44px;" onclick="playSound('refresh'); showToast('Frissítés...'); loadData();">${ICONS.refresh}</button></div>
         <div id="naploResults" class="stagger" style="--i:2;">${getNaploResultsHtml()}</div>`;
     }
+    function renderNaploFilter(selected) {
+      document.querySelectorAll(".pills-row .pill").forEach(el => {
+        el.classList.toggle("active", el.textContent.trim() === selected);
+      });
+      updateNaploResults();
+    }
 
     // --- BOTTOM SHEETS ---
-    function renderSheet() {
+    function selectAddCat(val) {
+      playSound("tap");
+      syncAddForm();
+      const prevKat = state.ujTipus === "bevetel" ? state.ujBevKat : state.ujKiKat;
+      if (state.ujTipus === "bevetel") state.ujBevKat = val;
+      else state.ujKiKat = val;
+      // Ha Tartozásról / Tartozásra váltunk, frissítjük az extra mezőt; egyébként csak az active osztályt!
+      if ((prevKat === "Tartozás") !== (val === "Tartozás")) {
+        renderSheet(false);
+        return;
+      }
+      document.querySelectorAll("#sheetRoot .cat-chip").forEach(el => {
+        el.classList.toggle("active", el.dataset.cat === val);
+      });
+    }
+    function selectAddWho(who) {
+      playSound("tap");
+      syncAddForm();
+      state.ujKi = who;
+      document.querySelectorAll("#sheetRoot .who-btn").forEach(el => {
+        el.classList.toggle("active", el.dataset.who === who);
+      });
+    }
+
+    function renderSheet(animate = false) {
       const root = document.getElementById("sheetRoot");
-      if (!state.activeSheet || state.titkosMod) { root.innerHTML = ""; return; }
+      if (!state.activeSheet || state.titkosMod) {
+        root.innerHTML = "";
+        sheetMountedFor = null;
+        return;
+      }
+      const shouldAnim = animate || sheetMountedFor !== state.activeSheet;
+      sheetMountedFor = state.activeSheet;
       let inner = "";
       if (state.activeSheet === "add") {
         const isBev = state.ujTipus === "bevetel";
@@ -1812,10 +1857,10 @@
           ? `<div class="field"><label>Kitől / Ki tette bele?</label><input type="text" id="inpKi" value="${escAttr(state.ujBevKi)}" oninput="state.ujBevKi=this.value;" placeholder="pl. Zsolt, Vivien" /></div>`
           : aktKat === "Tartozás"
             ? `<div class="even-col field"><div><label>Ki tartozik?</label><input type="text" id="inpKiTart" value="${escAttr(state.ujKiTart)}" oninput="state.ujKiTart=this.value;" placeholder="pl. Zsolt" /></div><div><label>Kinek?</label><input type="text" id="inpKinekTart" value="${escAttr(state.ujKinekTart)}" oninput="state.ujKinekTart=this.value;" placeholder="pl. Vivien" /></div></div>`
-            : `<div class="seg"><div class="seg-btn rpl ${state.ujKi === "Zsolt" ? "active" : ""}" onclick="playSound('tap'); syncAddForm(); state.ujKi='Zsolt'; renderSheet();">Zsolt</div><div class="seg-btn rpl ${state.ujKi === "Vivien" ? "active" : ""}" onclick="playSound('tap'); syncAddForm(); state.ujKi='Vivien'; renderSheet();">Vivien</div></div>`;
+            : `<div class="seg"><div class="seg-btn rpl who-btn ${state.ujKi === "Zsolt" ? "active" : ""}" data-who="Zsolt" onclick="selectAddWho('Zsolt')">Zsolt</div><div class="seg-btn rpl who-btn ${state.ujKi === "Vivien" ? "active" : ""}" data-who="Vivien" onclick="selectAddWho('Vivien')">Vivien</div></div>`;
         inner = `
           <div class="sheet-head"><span class="sheet-title">Új tétel</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
-          <div class="seg"><div class="seg-btn rpl ${!isBev ? "active" : ""}" onclick="playSound('tab'); syncAddForm(); state.ujTipus='kiadas'; renderSheet();">↓ Kiadás</div><div class="seg-btn rpl ${isBev ? "active" : ""}" onclick="playSound('tab'); syncAddForm(); state.ujTipus='bevetel'; renderSheet();">↑ Bevétel</div></div>
+          <div class="seg"><div class="seg-btn rpl ${!isBev ? "active" : ""}" onclick="playSound('tab'); syncAddForm(); state.ujTipus='kiadas'; renderSheet(false);">↓ Kiadás</div><div class="seg-btn rpl ${isBev ? "active" : ""}" onclick="playSound('tab'); syncAddForm(); state.ujTipus='bevetel'; renderSheet(false);">↑ Bevétel</div></div>
           <div class="amount-big-wrap"><input class="amount-big tabular" type="number" inputmode="numeric" id="inpOsszeg" value="${escAttr(state.ujOsszeg)}" oninput="state.ujOsszeg=this.value;" placeholder="0" /><span class="amount-unit">Ft</span></div>
           <div class="preset-row">
             <button class="preset-btn rpl" onclick="addPreset(1000,0)">+1 000</button>
@@ -1823,7 +1868,7 @@
             <button class="preset-btn rpl" onclick="addPreset(5000,2)">+5 000</button>
             <button class="preset-btn rpl" onclick="addPreset(10000,3)">+10 000</button>
           </div>
-          <div class="cat-grid ${isBev ? "cols-2" : ""}">${opciok.map(([v, l]) => `<div class="cat-chip rpl ${aktKat === v ? "active" : ""}" onclick="playSound('tap'); syncAddForm(); ${isBev ? `state.ujBevKat='${v}'` : `state.ujKiKat='${v}'`}; renderSheet();">${l}</div>`).join("")}</div>
+          <div class="cat-grid ${isBev ? "cols-2" : ""}">${opciok.map(([v, l]) => `<div class="cat-chip rpl ${aktKat === v ? "active" : ""}" data-cat="${escAttr(v)}" onclick="selectAddCat('${escAttr(v)}')">${l}</div>`).join("")}</div>
           ${extra}
           <div class="field"><label>Megnevezés</label><input type="text" id="inpMegnev" value="${escAttr(state.ujMegnev)}" oninput="state.ujMegnev=this.value;" placeholder="${isBev ? "pl. Havi keret" : "pl. Lidl, Kávézó"}" /></div>
           <div class="field"><label>Dátum</label><input type="date" id="inpDatum" value="${escAttr(state.ujDatum || todayStr())}" onchange="state.ujDatum=this.value;" /></div>
@@ -1865,7 +1910,13 @@
           <button class="btn-primary rpl" onclick="saveApiToken()">Token mentése és frissítés</button>
           <div class="even-col" style="margin-top:4px;"><button class="btn-secondary rpl" onclick="exportCsv()">📥 CSV export</button><button class="btn-secondary rpl" onclick="clearCache()">🧹 Cache törlés</button></div>`;
       }
-      root.innerHTML = `<div class="sheet-backdrop" onclick="if(event.target===this)closeSheet();"><div class="sheet"><div class="sheet-handle"></div>${inner}</div></div>`;
+      if (shouldAnim) {
+        root.innerHTML = `<div class="sheet-backdrop anim" onclick="if(event.target===this)closeSheet();"><div class="sheet anim"><div class="sheet-handle"></div><div id="sheetBody">${inner}</div></div></div>`;
+      } else {
+        const body = document.getElementById("sheetBody");
+        if (body) body.innerHTML = inner;
+        else root.innerHTML = `<div class="sheet-backdrop" onclick="if(event.target===this)closeSheet();"><div class="sheet"><div class="sheet-handle"></div><div id="sheetBody">${inner}</div></div></div>`;
+      }
     }
 
     // --- SUBMIT HANDLERS ---
