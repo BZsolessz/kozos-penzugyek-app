@@ -707,6 +707,34 @@
       .aurora-orb, .snow-layer, .snowflake, .dock-fab, .hero-card::before { animation: none !important; }
       * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+    .toast.with-action { display: flex; align-items: center; gap: 10px; pointer-events: auto; padding: 8px 10px 8px 16px; }
+    .toast-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04130d; border: none; border-radius: 999px;
+      padding: 5px 11px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
+    body.theme-festive .toast-btn, body.theme-sunset .toast-btn { color: #fff; }
+    .delta-badge {
+      font-size: 0.62rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 4px;
+    }
+    .delta-badge.good { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .delta-badge.bad { background: rgba(244,63,94,0.18); color: #fda4af; }
+    .delta-badge.neu { background: rgba(255,255,255,0.08); color: var(--muted); }
+    .shop-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; margin-bottom: 7px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+    }
+    .shop-name { font-size: 0.88rem; font-weight: 600; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .shop-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .fix-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; margin-bottom: 8px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 16px;
+    }
+    .budget-meta { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); margin-top: 3px; }
+    .cat-row.clickable { cursor: pointer; }
+    .cat-row.clickable:active { opacity: 0.72; }
   </style>
 </head>
 <body>
@@ -741,7 +769,8 @@
     const HONAP_ROVID = ["jan", "feb", "már", "ápr", "máj", "jún", "júl", "aug", "sze", "okt", "nov", "dec"];
     const KIZART_KATEGORIAK = [
       "Tartozás", "Tartozás: Rendezve", "Hitel: Keret", "Hitel: Törlesztés",
-      "Albérlet: Beállítás", "Albérlet: Óraállás", "Albérlet: Csak napló", "Egyenleg: Korrekció"
+      "Albérlet: Beállítás", "Albérlet: Óraállás", "Albérlet: Csak napló", "Egyenleg: Korrekció",
+      "Költségkeret", "Cél: Keret", "Cél: Befizetés", "Fix: Tétel", "Lista: Elem"
     ];
     const CHART_COLORS = ["#10b981", "#38bdf8", "#fbbf24", "#fb7185", "#a78bfa", "#f97316", "#2dd4bf", "#94a3b8"];
 
@@ -828,6 +857,7 @@
 
     let isSaving = false;
     let lastShownBalance = 0;
+    let lastDeletedRow = null;
 
     // --- SOUND & HAPTIC FOLEY ENGINE ---
     let audioCtx = null;
@@ -1026,10 +1056,30 @@
       if (!iso) return ""; const d = new Date(iso); if (isNaN(d.getTime())) return "";
       return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
-    function showToast(msg) {
+    function showToast(msg, undoLabel = null, onUndo = null) {
       const t = document.getElementById("toast");
-      t.textContent = msg; t.style.display = "none"; void t.offsetWidth; t.style.display = "block";
-      clearTimeout(t._timer); t._timer = setTimeout(() => { t.style.display = "none"; }, 2600);
+      t.innerHTML = "";
+      if (undoLabel && onUndo) {
+        t.className = "toast with-action";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        const btn = document.createElement("button");
+        btn.className = "toast-btn";
+        btn.textContent = undoLabel;
+        btn.onclick = () => {
+          t.style.display = "none";
+          t.className = "toast";
+          onUndo();
+        };
+        t.appendChild(span);
+        t.appendChild(btn);
+      } else {
+        t.className = "toast";
+        t.textContent = msg;
+      }
+      t.style.display = "none"; void t.offsetWidth; t.style.display = undoLabel && onUndo ? "flex" : "block";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = "none"; t.className = "toast"; }, undoLabel ? 5500 : 2600);
     }
 
     function animateHeroCount(target) {
@@ -1194,12 +1244,22 @@
     async function deleteRow(sheetRow, btnEl = null) {
       if (isSaving) return false;
       isSaving = true;
+      const oldTx = state.rows.find(r => r.sheetRow === sheetRow);
+      if (oldTx) lastDeletedRow = [oldTx.datum, oldTx.ki, oldTx.kat, oldTx.megnev, oldTx.osszeg];
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Törlés..."; }
       try {
         const res = await fetch(getApiUrl(false), { method: "POST", body: buildPostBody({ action: "delete", rowIndex: sheetRow }) });
         await checkApiResponse(res);
         state.confirmDeleteRow = null; state.activeSheet = null; state.editTx = null;
-        playSound("delete"); showToast("Törölve 🗑️");
+        playSound("delete");
+        if (lastDeletedRow) {
+          const snapshot = [...lastDeletedRow];
+          showToast("Törölve 🗑️", "Visszavonás", () => {
+            appendRow(snapshot, "Visszaállítva ↩️");
+          });
+        } else {
+          showToast("Törölve 🗑️");
+        }
         await loadData(); return true;
       } catch (e) {
         playSound("error"); showToast(`Törlési hiba (${e.message || "ismeretlen"})`); return false;
@@ -1266,6 +1326,87 @@
         res.push(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`);
       }
       return res;
+    }
+    function getPrevMonth(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return null;
+      const [y, m] = ym.split("-").map(Number);
+      const d = new Date(y, m - 2, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+    function getBudgetsMap() {
+      const map = {};
+      state.rows.filter(r => r.kat === "Költségkeret").forEach(r => {
+        if (r.megnev && r.osszeg > 0) map[r.megnev] = r.osszeg;
+      });
+      return map;
+    }
+    function getGoals() {
+      const keretek = state.rows.filter(r => r.kat === "Cél: Keret");
+      const bef = state.rows.filter(r => r.kat === "Cél: Befizetés");
+      return keretek.map(k => {
+        const parts = k.megnev.split("|").map(s => s.trim());
+        const name = parts[0];
+        let deadline = "";
+        parts.slice(1).forEach(p => { if (p.startsWith("vege:")) deadline = p.replace("vege:", "").trim(); });
+        const saved = bef.filter(b => b.megnev.split("|")[0].trim() === name).reduce((s, b) => s + b.osszeg, 0);
+        const pct = k.osszeg > 0 ? Math.min(100, saved / k.osszeg * 100) : 0;
+        return { sheetRow: k.sheetRow, name, target: k.osszeg, saved, pct, deadline };
+      });
+    }
+    function getRecurring() {
+      const maYm = todayStr().slice(0, 7);
+      return state.rows.filter(r => r.kat === "Fix: Tétel").map(r => {
+        const parts = r.megnev.split("|").map(s => s.trim());
+        const name = parts[0];
+        let kat = "Előfizetés", nap = 1, ki = "Zsolt";
+        parts.slice(1).forEach(p => {
+          if (p.startsWith("kat:")) kat = p.replace("kat:", "").trim();
+          if (p.startsWith("nap:")) nap = Number(p.replace("nap:", "")) || 1;
+          if (p.startsWith("ki:")) ki = p.replace("ki:", "").trim();
+        });
+        const paidThisMonth = state.rows.some(x =>
+          x.datum.startsWith(maYm) &&
+          !KIZART_KATEGORIAK.includes(x.kat) &&
+          x.megnev.toLowerCase().includes(name.toLowerCase())
+        );
+        return { sheetRow: r.sheetRow, name, kat, nap, ki, osszeg: r.osszeg, paidThisMonth };
+      });
+    }
+    function getShoppingList() {
+      return state.rows.filter(r => r.kat === "Lista: Elem").reverse();
+    }
+    function jumpToNaploCat(catName) {
+      playSound("tab");
+      state.page = "lista";
+      state.naploSzuro = "Kiadások";
+      state.naploKereso = catName;
+      state.naploLimit = 35;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    async function shareMonthlySummary(ym) {
+      playSound("tap");
+      const ms = getMonthStats(ym);
+      const title = ym === "OSSZES" ? "Összesített pénzügyi mérleg" : `${honapCimke(ym)} — mérleg`;
+      const top = ms.katList.slice(0, 3).map(([k, v]) => `  • ${k}: ${fmtNum(v.sum)} Ft`).join("\n");
+      const diff = ms.zsoltKi - ms.vivienKi;
+      const half = Math.round(Math.abs(diff) / 2);
+      const splitLine = half >= 100
+        ? `Kiegyenlítés: ${diff > 0 ? "Vivien → Zsolt" : "Zsolt → Vivien"}: ${fmtNum(half)} Ft`
+        : "Kiegyenlítés: egyensúlyban ✨";
+      const text = `📊 ${title}\n↑ Bevétel: ${fmtNum(ms.osszBev)} Ft\n↓ Kiadás: ${fmtNum(ms.osszKi)} Ft\n= Nettó: ${ms.netto >= 0 ? "+" : ""}${fmtNum(ms.netto)} Ft\n\n🟡 Zsolt: ${fmtNum(ms.zsoltKi)} Ft\n🟢 Vivien: ${fmtNum(ms.vivienKi)} Ft\n${splitLine}${top ? "\n\nTop kiadások:\n" + top : ""}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: "Közös Pénzügyek", text }); return; } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Összefoglaló másolva 📋");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+        showToast("Összefoglaló másolva 📋");
+      }
     }
 
     // --- SVG VISUALS ---
@@ -1384,6 +1525,9 @@
         const tx = state.rows.find(r => r.sheetRow === payload); if (!tx) return;
         state.editTx = { ...tx };
       }
+      if (name === "goalAdd") {
+        state.activeGoalName = payload || "";
+      }
       state.activeSheet = name;
       renderSheet(true);
     }
@@ -1493,7 +1637,7 @@
           <div class="dock-item rpl ${state.page === "home" ? "active" : ""}" onclick="go('home')">${ICONS.home}<span>Otthon</span></div>
           <div class="dock-item rpl ${state.page === "stat" ? "active" : ""}" onclick="go('stat')">${ICONS.chart}<span>Stat</span></div>
           <div class="dock-fab rpl" onclick="openSheet('add')" aria-label="Új tétel">${ICONS.plus}</div>
-          <div class="dock-item rpl ${state.page === "otthon" ? "active" : ""}" onclick="go('otthon')">${ICONS.wallet}<span>Lakás</span></div>
+          <div class="dock-item rpl ${state.page === "otthon" ? "active" : ""}" onclick="go('otthon')">${ICONS.wallet}<span>Közös</span></div>
           <div class="dock-item rpl ${state.page === "lista" ? "active" : ""}" onclick="go('lista')">${ICONS.list}<span>Napló</span></div>
         </nav>`;
     }
@@ -1597,18 +1741,39 @@
       const honapok = [...new Set(nemHitel.map(r => r.datum.slice(0, 7)).filter(h => /^\d{4}-\d{2}$/.test(h)))].sort().reverse();
       if (!state.statIdoszak) state.statIdoszak = honapok[0] || todayStr().slice(0, 7);
       const ms = getMonthStats(state.statIdoszak);
+      const prevYm = getPrevMonth(state.statIdoszak);
+      const pms = prevYm ? getMonthStats(prevYm) : null;
+      const budgets = getBudgetsMap();
       const zPct = ms.osszKi > 0 ? Math.round(ms.zsoltKi / ms.osszKi * 1000) / 10 : 50;
       const vPct = Math.round((100 - zPct) * 10) / 10;
+
+      const deltaTag = (cur, prev, invertGood = true) => {
+        if (!pms || prev <= 0) return "";
+        const d = Math.round(((cur - prev) / prev) * 100);
+        if (d === 0) return `<span class="delta-badge neu">0%</span>`;
+        const isGood = invertGood ? d < 0 : d > 0;
+        return `<span class="delta-badge ${isGood ? "good" : "bad"}">${d > 0 ? "+" : ""}${d}%</span>`;
+      };
 
       let bodyHtml = "";
       if (state.statSub === "kiadas") {
         bodyHtml = `
-          <section class="card stagger" style="--i:4;"><div class="card-head"><span class="card-title">Kategória kördiagram</span></div>${renderDonutSvg(ms.katList, ms.osszKi)}</section>
-          <section class="card stagger" style="--i:5;"><div class="card-head"><span class="card-title">Részletek</span></div>
+          <section class="card stagger" style="--i:4;"><div class="card-head"><span class="card-title">Kategória kördiagram</span><button class="card-link" onclick="openSheet('budgets')">🎯 Keretek</button></div>${renderDonutSvg(ms.katList, ms.osszKi)}</section>
+          <section class="card stagger" style="--i:5;"><div class="card-head"><span class="card-title">Részletek (koppints → Napló)</span></div>
             ${ms.katList.map(([k, v], i) => {
               const pct = ms.osszKi > 0 ? (v.sum / ms.osszKi * 100).toFixed(1) : "0.0";
-              return `<div class="cat-row"><div class="cat-top"><span>${katIcon(k)} <b>${escHtml(k)}</b><span class="pct-badge tabular">${pct}%</span></span><b class="tabular">${fmtFt(v.sum)}</b></div>
-                <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${Math.min(100, Number(pct))}%; background:${CHART_COLORS[i % CHART_COLORS.length]};"></div></div></div>`;
+              const prevKat = pms ? (pms.katList.find(([pk]) => pk === k)?.[1]?.sum || 0) : 0;
+              const limit = budgets[k] || 0;
+              const limPct = limit > 0 ? Math.min(100, (v.sum / limit) * 100) : 0;
+              const limCol = limPct >= 100 ? "var(--neg)" : limPct >= 75 ? "var(--warn)" : "var(--pos)";
+              return `<div class="cat-row clickable" onclick="jumpToNaploCat('${escAttr(k)}')">
+                <div class="cat-top">
+                  <span>${katIcon(k)} <b>${escHtml(k)}</b><span class="pct-badge tabular">${pct}%</span>${deltaTag(v.sum, prevKat, true)}</span>
+                  <b class="tabular">${fmtFt(v.sum)}</b>
+                </div>
+                <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${limit > 0 ? limPct : Math.min(100, Number(pct))}%; background:${limit > 0 ? limCol : CHART_COLORS[i % CHART_COLORS.length]};"></div></div>
+                ${limit > 0 ? `<div class="budget-meta tabular"><span>Keret: ${fmtFt(limit)}</span><span style="color:${limCol}; font-weight:700;">${Math.round(v.sum / limit * 100)}%</span></div>` : ""}
+              </div>`;
             }).join("") || `<div style="font-size:0.82rem; color:var(--muted);">Nincs kiadás.</div>`}
           </section>
           <section class="card stagger" style="--i:6;"><div class="card-head"><span class="card-title">Fizetési arány</span></div>
@@ -1643,13 +1808,16 @@
           <div class="pill rpl ${state.statIdoszak === "OSSZES" ? "active" : ""}" onclick="playSound('tap'); state.statIdoszak='OSSZES'; state.highlightCat=null; render();">Összes</div>
         </div>
         <section class="card stagger" style="--i:1;">
-          <div style="text-align:center; padding:4px 0 12px 0;">
-            <div class="card-title">Nettó egyenleg • ${state.statIdoszak === "OSSZES" ? "Minden hónap" : honapCimke(state.statIdoszak)}</div>
-            <div class="tabular" style="font-size:1.9rem; font-weight:900; color:${ms.netto >= 0 ? "var(--pos)" : "var(--neg)"}; margin-top:4px;">${fmtFt(ms.netto, true)}</div>
+          <div class="card-head" style="margin-bottom:4px;">
+            <span class="card-title">Nettó • ${state.statIdoszak === "OSSZES" ? "Minden hónap" : honapCimke(state.statIdoszak)}</span>
+            <button class="card-link" onclick="shareMonthlySummary('${escAttr(state.statIdoszak)}')">📤 Megosztás</button>
+          </div>
+          <div style="text-align:center; padding:2px 0 12px 0;">
+            <div class="tabular" style="font-size:1.9rem; font-weight:900; color:${ms.netto >= 0 ? "var(--pos)" : "var(--neg)"};">${fmtFt(ms.netto, true)}</div>
           </div>
           <div class="kpi-grid">
-            <div class="kpi-box"><div class="kpi-lbl">↑ Bevétel</div><div class="kpi-val tabular" style="color:var(--pos);">${fmtFt(ms.osszBev)}</div></div>
-            <div class="kpi-box"><div class="kpi-lbl">↓ Kiadás</div><div class="kpi-val tabular" style="color:#fecdd3;">${fmtFt(ms.osszKi)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">↑ Bevétel ${deltaTag(ms.osszBev, pms ? pms.osszBev : 0, false)}</div><div class="kpi-val tabular" style="color:var(--pos);">${fmtFt(ms.osszBev)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">↓ Kiadás ${deltaTag(ms.osszKi, pms ? pms.osszKi : 0, true)}</div><div class="kpi-val tabular" style="color:#fecdd3;">${fmtFt(ms.osszKi)}</div></div>
           </div>
         </section>
         <section class="card stagger" style="--i:2;">
@@ -1681,9 +1849,69 @@
       return { berletiDij, kaucio, fizNap, foberlo, megj };
     }
     function renderOtthon() {
-      const tabs = [["alb", "🏠 Albérlet"], ["ora", "⚡ Mérőórák"], ["hitel", "🏦 Hitelek"], ["beall", "⚙️ Adatok"]];
-      let sub = state.otthonTab === "alb" ? renderAlberletSub() : state.otthonTab === "ora" ? renderOraSub() : state.otthonTab === "hitel" ? renderHitelSub() : renderAlbBeallSub();
+      const tabs = [["alb", "🏠 Albérlet"], ["cel", "🎯 Célok"], ["fix", "🔁 Fixek"], ["lista", "🛒 Lista"], ["ora", "⚡ Mérőórák"], ["hitel", "🏦 Hitelek"], ["beall", "⚙️ Adatok"]];
+      let sub = state.otthonTab === "alb" ? renderAlberletSub()
+        : state.otthonTab === "cel" ? renderCelokSub()
+        : state.otthonTab === "fix" ? renderFixekSub()
+        : state.otthonTab === "lista" ? renderListaSub()
+        : state.otthonTab === "ora" ? renderOraSub()
+        : state.otthonTab === "hitel" ? renderHitelSub()
+        : renderAlbBeallSub();
       return `<div class="pills-row stagger" style="--i:0;">${tabs.map(([k, lbl]) => `<div class="pill rpl ${state.otthonTab === k ? "active" : ""}" onclick="playSound('tab'); state.otthonTab='${k}'; render();">${lbl}</div>`).join("")}</div>${sub}`;
+    }
+    function renderCelokSub() {
+      const goals = getGoals();
+      return `${goals.map((g, i) => `
+        <section class="card stagger" style="--i:${i + 1};">
+          <div style="display:flex; align-items:center; gap:14px;">
+            ${renderRingSvg(g.pct, "#10b981")}
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:800; font-size:0.96rem;">🎯 ${escHtml(g.name)}</div>
+              <div class="tabular" style="font-size:1.12rem; font-weight:900; color:var(--pos); margin-top:3px;">${fmtFt(g.saved)}</div>
+              <div style="font-size:0.71rem; color:var(--muted);">Cél: ${fmtFt(g.target)}${g.deadline ? ` • ${escHtml(g.deadline)}` : ""}</div>
+            </div>
+          </div>
+          <button class="btn-secondary rpl" onclick="openSheet('goalAdd', '${escAttr(g.name)}')">＋ Félretétel ehhez a célhoz</button>
+        </section>`).join("") || `<div class="card stagger" style="--i:1; font-size:0.84rem; color:var(--muted);">Még nincs közös megtakarítási cél. Hozzatok létre egyet (pl. Nyaralás, Tartalék)!</div>`}
+        <button class="btn-primary rpl stagger" style="--i:3;" onclick="openSheet('newGoal')">🎯 Új megtakarítási cél</button>`;
+    }
+    function renderFixekSub() {
+      const fixes = getRecurring();
+      return `<section class="card stagger" style="--i:1;">
+        <div class="card-head"><span class="card-title">Ismétlődő fix tételek</span><span class="badge ok">${fixes.filter(f => f.paidThisMonth).length}/${fixes.length} OK</span></div>
+        ${fixes.map(f => `<div class="fix-row">
+          <div style="min-width:0;">
+            <div style="font-weight:700; font-size:0.88rem;">${escHtml(f.name)}</div>
+            <div style="font-size:0.70rem; color:var(--muted);">${escHtml(f.kat)} • ${escHtml(f.ki)} • ${f.nap}. nap • <b class="tabular">${fmtFt(f.osszeg)}</b></div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+            ${f.paidThisMonth
+              ? `<span class="badge ok">✓ OK</span>`
+              : `<button class="btn-sm rpl" onclick="logRecurring(${f.sheetRow}, this)">Rögzítem</button>`}
+            <button class="icon-btn rpl" style="width:32px; height:32px;" title="Törlés" onclick="deleteRow(${f.sheetRow}, this)">🗑️</button>
+          </div>
+        </div>`).join("") || `<div style="font-size:0.82rem; color:var(--muted);">Még nincs felvett előfizetés vagy fix költség.</div>`}
+      </section>
+      <button class="btn-primary rpl stagger" style="--i:2;" onclick="openSheet('newFix')">🔁 Új fix tétel hozzáadása</button>`;
+    }
+    function renderListaSub() {
+      const items = getShoppingList();
+      return `<section class="card stagger" style="--i:1;">
+        <div class="card-head"><span class="card-title">Közös bevásárlólista</span><span style="font-size:0.74rem; color:var(--muted);">${items.length} tétel</span></div>
+        <div class="search-row" style="margin-bottom:0;">
+          <input type="text" id="inpShopItem" placeholder="pl. Kenyér, tej, kávé..." onkeydown="if(event.key==='Enter')addShopItem();" />
+          <button class="btn-primary rpl" style="width:54px; min-height:46px; flex-shrink:0;" onclick="addShopItem(this)">＋</button>
+        </div>
+      </section>
+      <div class="stagger" style="--i:2;">
+        ${items.map(r => `<div class="shop-row">
+          <span class="shop-name">🛒 ${escHtml(r.megnev)}</span>
+          <div class="shop-actions">
+            <button class="btn-sm rpl" onclick="buyShopItem(${r.sheetRow}, '${escAttr(r.megnev)}')">Megvettem</button>
+            <button class="icon-btn rpl" style="width:32px; height:32px;" onclick="deleteRow(${r.sheetRow}, this)">✕</button>
+          </div>
+        </div>`).join("") || `<div class="card" style="text-align:center; color:var(--muted); font-size:0.83rem;">Üres a bevásárlólista ✨</div>`}
+      </div>`;
     }
     function renderAlberletSub() {
       const m = getAlbMeta(), ma = new Date(), maPrefix = todayStr().slice(0, 7);
@@ -1896,6 +2124,38 @@
           <div class="even-col field"><div><label>Teljes összeg (Ft)</label><input type="number" inputmode="numeric" id="ujHitelOsszeg" placeholder="1500000" /></div><div><label>Havi részlet (Ft)</label><input type="number" inputmode="numeric" id="ujHitelHavi" placeholder="45000" /></div></div>
           <div class="even-col field"><div><label>Kezdet</label><input type="date" id="ujHitelKezdet" value="${todayStr()}" /></div><div><label>Végdátum (opc.)</label><input type="date" id="ujHitelVege" /></div></div>
           <button class="btn-primary rpl" id="btnAddHitel" onclick="submitUjHitel(this)">Hitel mentése</button>`;
+      } else if (state.activeSheet === "budgets") {
+        const budgets = getBudgetsMap();
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">Havi költségkeretek</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div class="field"><label>Kategória</label><select id="bgtKat">${KIADAS_OPCIOK.filter(([v]) => v !== "Tartozás").map(([v, l]) => `<option value="${escAttr(v)}">${l}</option>`).join("")}</select></div>
+          <div class="amount-big-wrap"><input class="amount-big tabular" type="number" inputmode="numeric" id="bgtOsszeg" placeholder="50000" /><span class="amount-unit">Ft/hó</span></div>
+          <button class="btn-primary rpl" id="btnSaveBgt" onclick="submitBudget(this)">Keret mentése</button>
+          ${Object.entries(budgets).length ? `<div style="margin-top:14px; border-top:1px solid var(--border); padding-top:10px;">
+            ${Object.entries(budgets).map(([k, v]) => `<div class="cat-row"><div class="cat-top"><span>${katIcon(k)} ${escHtml(k)}</span><b class="tabular">${fmtFt(v)}/hó</b></div></div>`).join("")}
+          </div>` : ""}`;
+      } else if (state.activeSheet === "newGoal") {
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">Új megtakarítási cél</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div class="field"><label>Cél neve</label><input type="text" id="goalNev" placeholder="pl. Nyaralás, Tartalék" /></div>
+          <div class="two-col field"><div><label>Célösszeg (Ft)</label><input type="number" inputmode="numeric" id="goalCel" placeholder="500000" /></div><div><label>Határidő (opc.)</label><input type="date" id="goalDatum" /></div></div>
+          <button class="btn-primary rpl" id="btnAddGoal" onclick="submitNewGoal(this)">Cél létrehozása</button>`;
+      } else if (state.activeSheet === "goalAdd") {
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">Félretétel: ${escHtml(state.activeGoalName || "")}</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div class="amount-big-wrap"><input class="amount-big tabular" type="number" inputmode="numeric" id="goalAddOsszeg" placeholder="0" /><span class="amount-unit">Ft</span></div>
+          <div class="field"><label>Megjegyzés (opc.)</label><input type="text" id="goalAddMegj" placeholder="pl. Havi félretétel" /></div>
+          <button class="btn-primary rpl" id="btnGoalAdd" onclick="submitGoalAdd(this)">Hozzáadás a célhoz</button>`;
+      } else if (state.activeSheet === "newFix") {
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">Új fix / ismétlődő tétel</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div class="field"><label>Megnevezés</label><input type="text" id="fixNev" placeholder="pl. Spotify, Netflix, Internet" /></div>
+          <div class="even-col field"><div><label>Összeg (Ft)</label><input type="number" inputmode="numeric" id="fixOsszeg" placeholder="3990" /></div><div><label>Nap (1–31)</label><input type="number" id="fixNap" value="1" /></div></div>
+          <div class="even-col field">
+            <div><label>Kategória</label><select id="fixKat">${KIADAS_OPCIOK.filter(([v]) => v !== "Tartozás").map(([v, l]) => `<option value="${escAttr(v)}">${l}</option>`).join("")}</select></div>
+            <div><label>Ki fizeti?</label><select id="fixKi"><option>Zsolt</option><option>Vivien</option></select></div>
+          </div>
+          <button class="btn-primary rpl" id="btnAddFix" onclick="submitNewFix(this)">Fix tétel mentése</button>`;
       } else if (state.activeSheet === "settings") {
         inner = `
           <div class="sheet-head"><span class="sheet-title">Beállítások</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
@@ -1988,6 +2248,46 @@
       const h = parsePositiveAmount(document.getElementById("ujHitelHavi").value) || 0, k = document.getElementById("ujHitelKezdet").value || todayStr(), v = document.getElementById("ujHitelVege").value || "";
       if (!n || o === null) { playSound("error"); showToast("Add meg a nevet és az összeget!"); return; }
       await appendRow([k, "Zsolt", "Hitel: Keret", `${n} | havi:${h} | kezdet:${k}${v ? " | vege:" + v : ""}`, o], `Hitel mentve: ${n} 🏦`, () => { state.activeSheet = null; }, btnEl);
+    }
+    async function submitBudget(btnEl) {
+      const k = document.getElementById("bgtKat").value, o = parsePositiveAmount(document.getElementById("bgtOsszeg").value);
+      if (o === null) { playSound("error"); showToast("Adj meg érvényes összeget!"); return; }
+      await appendRow([todayStr(), "Zsolt", "Költségkeret", k, o], `Keret mentve: ${k} 🎯`, () => { state.activeSheet = null; }, btnEl);
+    }
+    async function submitNewGoal(btnEl) {
+      const n = document.getElementById("goalNev").value.trim(), o = parsePositiveAmount(document.getElementById("goalCel").value), d = document.getElementById("goalDatum").value;
+      if (!n || o === null) { playSound("error"); showToast("Add meg a nevet és a célösszeget!"); return; }
+      await appendRow([todayStr(), "Zsolt", "Cél: Keret", `${n}${d ? " | vege:" + d : ""}`, o], `Cél létrehozva: ${n} 🎯`, () => { state.activeSheet = null; }, btnEl);
+    }
+    async function submitGoalAdd(btnEl) {
+      const o = parsePositiveAmount(document.getElementById("goalAddOsszeg").value), m = document.getElementById("goalAddMegj").value.trim();
+      if (!state.activeGoalName || o === null) { playSound("error"); showToast("Adj meg érvényes összeget!"); return; }
+      await appendRow([todayStr(), "Zsolt", "Cél: Befizetés", `${state.activeGoalName}${m ? " | " + m : ""}`, o], `Félretéve: ${fmtNum(o)} Ft 🎯`, () => { state.activeSheet = null; }, btnEl);
+    }
+    async function submitNewFix(btnEl) {
+      const n = document.getElementById("fixNev").value.trim(), o = parsePositiveAmount(document.getElementById("fixOsszeg").value);
+      const napR = Number(document.getElementById("fixNap").value), nap = Number.isFinite(napR) && napR >= 1 && napR <= 31 ? Math.round(napR) : 1;
+      const kat = document.getElementById("fixKat").value, ki = document.getElementById("fixKi").value;
+      if (!n || o === null) { playSound("error"); showToast("Add meg a nevet és az összeget!"); return; }
+      await appendRow([todayStr(), ki, "Fix: Tétel", `${n} | kat:${kat} | nap:${nap} | ki:${ki}`, o], `Fix tétel mentve: ${n} 🔁`, () => { state.activeSheet = null; }, btnEl);
+    }
+    async function logRecurring(sheetRow, btnEl) {
+      const f = getRecurring().find(x => x.sheetRow === sheetRow); if (!f) return;
+      await appendRow([todayStr(), f.ki, f.kat, f.name, f.osszeg], `Rögzítve: ${f.name} (${fmtNum(f.osszeg)} Ft) ✓`, null, btnEl);
+    }
+    async function addShopItem(btnEl = null) {
+      const inp = document.getElementById("inpShopItem");
+      const val = inp ? inp.value.trim() : "";
+      if (!val) { playSound("error"); showToast("Írj be egy terméket!"); return; }
+      await appendRow([todayStr(), "Zsolt", "Lista: Elem", val, 0], `Hozzáadva: ${val} 🛒`, () => { if (inp) inp.value = ""; }, btnEl);
+    }
+    async function buyShopItem(sheetRow, name) {
+      await deleteRow(sheetRow);
+      state.ujTipus = "kiadas";
+      state.ujKiKat = "Élelmiszer & Háztartás";
+      state.ujMegnev = name;
+      state.ujOsszeg = "";
+      openSheet("add");
     }
     function saveApiToken() {
       const val = document.getElementById("inpApiToken").value.trim(); state.apiToken = val;
