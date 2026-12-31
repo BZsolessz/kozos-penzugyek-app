@@ -821,3 +821,25 @@
     .btn-del-xs:active { transform: scale(0.92); }
     .cat-row.clickable { cursor: pointer; }
     .cat-row.clickable:active { opacity: 0.72; }
+
+    .curr-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.09); border: 1px solid var(--border-hi);
+      border-radius: 10px; padding: 6px 10px; color: var(--text);
+      font-size: 0.80rem; font-weight: 800; cursor: pointer;
+    }
+    .curr-toggle:active { transform: translateY(-50%) scale(0.92); }
+    .curr-preview {
+      text-align: center; font-size: 0.74rem; color: var(--pos); font-weight: 700;
+      margin: -4px 0 10px 0;
+    }
+    .custom-cat-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .custom-cat-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text-2);
+    }
+    .custom-cat-tag button {
+      background: none; border: none; color: var(--neg); font-weight: 900;
+      cursor: pointer; padding: 0 2px; font-size: 0.78rem;
+    }

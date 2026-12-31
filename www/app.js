@@ -5,6 +5,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
     const PRIVACY_KEY = "kp_privacy";
     const SOUND_KEY = "kp_sound";
     const OWNER_KEY = "kp_owner";
+    const EUR_RATE_KEY = "kp_eur_rate";
+    const CUSTOM_CATS_KEY = "kp_custom_cats";
 
     const HONAP_NEVEK = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
     const HONAP_ROVID = ["jan", "feb", "már", "ápr", "máj", "jún", "júl", "aug", "sze", "okt", "nov", "dec"];
@@ -75,6 +77,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
       ujMegnev: "",
       ujOsszeg: "",
       ujDatum: "",
+      ujCurrency: "HUF",
+      eurRate: Number(localStorage.getItem(EUR_RATE_KEY)) || 405,
+      customCats: (() => { try { const a = JSON.parse(localStorage.getItem(CUSTOM_CATS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(),
       statIdoszak: null,
       statSub: "kiadas",
       otthonTab: "alb",
@@ -296,7 +301,17 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
       if (p.length === 3 && HONAP_NEVEK[parseInt(p[1], 10) - 1]) return `${p[0]}. ${HONAP_NEVEK[parseInt(p[1], 10) - 1]} ${parseInt(p[2], 10)}.`;
       return iso || "Ismeretlen";
     }
-    function katIcon(kat) { return kat && kat.startsWith("Bevétel:") ? "💰" : (KAT_IKON[kat] || "📦"); }
+    function getKiadasOpciok() {
+      const custom = (state.customCats || []).map(c => [c.name, `${c.emoji || "🏷️"} ${c.name}`]);
+      return [...KIADAS_OPCIOK, ...custom];
+    }
+    function katIcon(kat) {
+      if (!kat) return "📦";
+      if (kat.startsWith("Bevétel:")) return "💰";
+      const found = (state.customCats || []).find(c => c.name === kat);
+      if (found && found.emoji) return found.emoji;
+      return KAT_IKON[kat] || "📦";
+    }
     function formatSyncTime(iso) {
       if (!iso) return ""; const d = new Date(iso); if (isNaN(d.getTime())) return "";
       return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
@@ -366,6 +381,88 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
       try { localStorage.setItem(SOUND_KEY, state.soundOn ? "1" : "0"); } catch (e) {}
       if (state.soundOn) playSound("toggle");
       renderSheet();
+    }
+    function toggleCurrency() {
+      playSound("toggle");
+      syncAddForm();
+      state.ujCurrency = state.ujCurrency === "EUR" ? "HUF" : "EUR";
+      renderSheet(false);
+    }
+    function updateCurrPreview() {
+      const el = document.getElementById("currPreview");
+      if (!el) return;
+      if (state.ujCurrency !== "EUR") { el.textContent = ""; return; }
+      const amt = parsePositiveAmount(state.ujOsszeg);
+      const huf = amt !== null ? Math.round(amt * state.eurRate) : 0;
+      el.textContent = amt !== null ? `≈ ${fmtNum(huf)} Ft (1 € = ${fmtNum(state.eurRate)} Ft)` : `1 € = ${fmtNum(state.eurRate)} Ft`;
+    }
+    function saveEurRate() {
+      const inp = document.getElementById("inpEurRate");
+      const val = parsePositiveAmount(inp ? inp.value : "");
+      if (val === null) { playSound("error"); showToast("Érvényes árfolyamot adj meg!"); return; }
+      state.eurRate = val;
+      try { localStorage.setItem(EUR_RATE_KEY, String(val)); } catch (e) {}
+      playSound("success");
+      showToast(`EUR árfolyam: ${fmtNum(val)} Ft`);
+    }
+    function addCustomCat() {
+      const eInp = document.getElementById("inpCatEmoji");
+      const nInp = document.getElementById("inpCatName");
+      const name = nInp ? nInp.value.trim() : "";
+      const emoji = (eInp && eInp.value.trim()) ? eInp.value.trim().slice(0, 4) : "🏷️";
+      if (!name) { playSound("error"); showToast("Adj meg egy kategória nevet!"); return; }
+      if (getKiadasOpciok().some(([v]) => v.toLowerCase() === name.toLowerCase())) {
+        playSound("error"); showToast("Ez a kategória már létezik!"); return;
+      }
+      state.customCats = [...state.customCats, { name, emoji }];
+      try { localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(state.customCats)); } catch (e) {}
+      playSound("success");
+      showToast(`Kategória felvéve: ${name}`);
+      renderSheet(false);
+    }
+    function removeCustomCat(name) {
+      playSound("tap");
+      state.customCats = state.customCats.filter(c => c.name !== name);
+      try { localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(state.customCats)); } catch (e) {}
+      renderSheet(false);
+    }
+    function duplicateTxToToday() {
+      if (!state.editTx) return;
+      const tx = state.editTx;
+      playSound("sheetOpen");
+      const isBev = tx.kat.startsWith("Bevétel:");
+      state.ujTipus = isBev ? "bevetel" : "kiadas";
+      if (isBev) {
+        state.ujBevKat = tx.kat.replace("Bevétel: ", "");
+        state.ujBevKi = tx.ki || state.owner;
+      } else {
+        state.ujKiKat = KIZART_KATEGORIAK.includes(tx.kat) ? "Egyéb" : tx.kat;
+        state.ujKi = (tx.ki === "Zsolt" || tx.ki === "Vivien") ? tx.ki : state.owner;
+      }
+      state.ujMegnev = tx.megnev;
+      state.ujOsszeg = String(Math.abs(tx.osszeg));
+      state.ujCurrency = "HUF";
+      state.ujDatum = todayStr();
+      state.editTx = null;
+      state.activeSheet = "add";
+      renderSheet(true);
+    }
+    function getFunStats(ym, ms) {
+      const dayMap = {};
+      ms.kiadasok.forEach(r => { if (r.datum) dayMap[r.datum] = (dayMap[r.datum] || 0) + r.osszeg; });
+      const dayEntries = Object.entries(dayMap).sort((a, b) => b[1] - a[1]);
+      const maxDay = dayEntries[0] || null;
+      const avgTx = ms.kiadasok.length ? Math.round(ms.osszKi / ms.kiadasok.length) : 0;
+      const topFreq = [...ms.katList].sort((a, b) => b[1].db - a[1].db)[0] || null;
+      let zeroDays = null;
+      if (ym !== "OSSZES" && /^\d{4}-\d{2}$/.test(ym)) {
+        const [y, m] = ym.split("-").map(Number);
+        const now = new Date();
+        const curYm = todayStr().slice(0, 7);
+        const daysElapsed = ym === curYm ? now.getDate() : new Date(y, m, 0).getDate();
+        zeroDays = Math.max(0, daysElapsed - Object.keys(dayMap).length);
+      }
+      return { maxDay, avgTx, topFreq, zeroDays };
     }
     function setOwner(name) {
       playSound("toggle");
@@ -1078,10 +1175,20 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
         return `<span class="delta-badge ${isGood ? "good" : "bad"}">${d > 0 ? "+" : ""}${d}%</span>`;
       };
 
+      const fun = getFunStats(state.statIdoszak, ms);
       let bodyHtml = "";
       if (state.statSub === "kiadas") {
         bodyHtml = `
           <section class="card stagger" style="--i:4;"><div class="card-head"><span class="card-title">Kategória kördiagram</span><button class="card-link" onclick="openSheet('budgets')">🎯 Keretek</button></div>${renderDonutSvg(ms.katList, ms.osszKi)}</section>
+          <section class="card stagger" style="--i:4;">
+            <div class="card-head"><span class="card-title">Érdekességek</span></div>
+            <div class="kpi-grid">
+              <div class="kpi-box"><div class="kpi-lbl">🔥 Legdrágább nap</div><div class="kpi-val tabular" style="font-size:0.92rem; color:var(--neg);">${fun.maxDay ? fmtCompact(fun.maxDay[1]) + " Ft" : "—"}</div><div class="bento-sub">${fun.maxDay ? escHtml(friendlyDate(fun.maxDay[0])) : "Nincs adat"}</div></div>
+              <div class="kpi-box"><div class="kpi-lbl">🧾 Átlagos tétel</div><div class="kpi-val tabular" style="font-size:0.92rem;">${fun.avgTx ? fmtCompact(fun.avgTx) + " Ft" : "—"}</div><div class="bento-sub">${ms.kiadasok.length} kiadásból</div></div>
+              <div class="kpi-box"><div class="kpi-lbl">🔁 Leggyakoribb</div><div class="kpi-val" style="font-size:0.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${fun.topFreq ? escHtml(fun.topFreq[0].split(" ")[0]) : "—"}</div><div class="bento-sub">${fun.topFreq ? fun.topFreq[1].db + " alkalom" : "—"}</div></div>
+              <div class="kpi-box"><div class="kpi-lbl">🎉 0 Ft-os napok</div><div class="kpi-val tabular" style="font-size:0.92rem; color:var(--pos);">${fun.zeroDays !== null ? fun.zeroDays + " nap" : "—"}</div><div class="bento-sub">${fun.zeroDays !== null ? "kiadás nélkül" : "Havi nézetben"}</div></div>
+            </div>
+          </section>
           <section class="card stagger" style="--i:5;"><div class="card-head"><span class="card-title">Részletek (koppints → Napló)</span></div>
             ${ms.katList.map(([k, v], i) => {
               const pct = ms.osszKi > 0 ? (v.sum / ms.osszKi * 100).toFixed(1) : "0.0";
@@ -1478,7 +1585,10 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
       let inner = "";
       if (state.activeSheet === "add") {
         const isBev = state.ujTipus === "bevetel";
-        const opciok = isBev ? BEVETEL_OPCIOK : KIADAS_OPCIOK;
+        const opciok = isBev ? BEVETEL_OPCIOK : getKiadasOpciok();
+        const isEur = state.ujCurrency === "EUR";
+        const curAmt = parsePositiveAmount(state.ujOsszeg);
+        const eurPreview = isEur ? (curAmt !== null ? `≈ ${fmtNum(Math.round(curAmt * state.eurRate))} Ft (1 € = ${fmtNum(state.eurRate)} Ft)` : `1 € = ${fmtNum(state.eurRate)} Ft`) : "";
         const aktKat = isBev ? state.ujBevKat : state.ujKiKat;
         const extra = isBev
           ? `<div class="field"><label>Kitől / Ki tette bele?</label><input type="text" id="inpKi" value="${escAttr(state.ujBevKi)}" oninput="state.ujBevKi=this.value;" placeholder="pl. Zsolt, Vivien" /></div>`
@@ -1488,12 +1598,13 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
         inner = `
           <div class="sheet-head"><span class="sheet-title">Új tétel</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
           <div class="seg"><div class="seg-btn rpl ${!isBev ? "active" : ""}" onclick="playSound('tab'); syncAddForm(); state.ujTipus='kiadas'; renderSheet(false);">↓ Kiadás</div><div class="seg-btn rpl ${isBev ? "active" : ""}" onclick="playSound('tab'); syncAddForm(); state.ujTipus='bevetel'; renderSheet(false);">↑ Bevétel</div></div>
-          <div class="amount-big-wrap"><input class="amount-big tabular" type="number" inputmode="numeric" id="inpOsszeg" value="${escAttr(state.ujOsszeg)}" oninput="state.ujOsszeg=this.value;" placeholder="0" /><span class="amount-unit">Ft</span></div>
+          <div class="amount-big-wrap"><input class="amount-big tabular" type="number" step="any" inputmode="decimal" id="inpOsszeg" value="${escAttr(state.ujOsszeg)}" oninput="state.ujOsszeg=this.value; updateCurrPreview();" placeholder="0" /><button type="button" class="curr-toggle" onclick="toggleCurrency()">${isEur ? "€ EUR" : "Ft HUF"}</button></div>
+          <div id="currPreview" class="curr-preview tabular">${eurPreview}</div>
           <div class="preset-row">
-            <button class="preset-btn rpl" onclick="addPreset(1000,0)">+1 000</button>
-            <button class="preset-btn rpl" onclick="addPreset(2500,1)">+2 500</button>
-            <button class="preset-btn rpl" onclick="addPreset(5000,2)">+5 000</button>
-            <button class="preset-btn rpl" onclick="addPreset(10000,3)">+10 000</button>
+            <button class="preset-btn rpl" onclick="addPreset(${isEur ? 5 : 1000},0)">+${isEur ? "5 €" : "1 000"}</button>
+            <button class="preset-btn rpl" onclick="addPreset(${isEur ? 10 : 2500},1)">+${isEur ? "10 €" : "2 500"}</button>
+            <button class="preset-btn rpl" onclick="addPreset(${isEur ? 20 : 5000},2)">+${isEur ? "20 €" : "5 000"}</button>
+            <button class="preset-btn rpl" onclick="addPreset(${isEur ? 50 : 10000},3)">+${isEur ? "50 €" : "10 000"}</button>
           </div>
           <div class="cat-grid ${isBev ? "cols-2" : ""}">${opciok.map(([v, l]) => `<div class="cat-chip rpl ${aktKat === v ? "active" : ""}" data-cat="${escAttr(v)}" onclick="selectAddCat('${escAttr(v)}')">${l}</div>`).join("")}</div>
           ${extra}
@@ -1508,6 +1619,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
           <div class="two-col field"><div><label>Összeg (Ft)</label><input type="number" id="editOsszeg" value="${escAttr(et.osszeg)}" /></div><div><label>Dátum</label><input type="date" id="editDatum" value="${escAttr(et.datum || todayStr())}" /></div></div>
           <div class="even-col field"><div><label>Ki?</label><input type="text" id="editKi" value="${escAttr(et.ki)}" /></div><div><label>Kategória</label><input type="text" id="editKat" value="${escAttr(et.kat)}" /></div></div>
           <button class="btn-primary rpl" id="btnSaveEdit" onclick="submitEditTx(this)">Módosítás mentése</button>
+          <button class="btn-secondary rpl" onclick="duplicateTxToToday()">📋 Másolás újként (mai dátummal)</button>
           ${!cDel ? `<button class="btn-danger rpl" onclick="playSound('tap'); state.confirmDeleteRow=${et.sheetRow}; renderSheet();">🗑️ Tétel törlése</button>` : `<button class="btn-danger rpl" style="background:rgba(244,63,94,0.34); color:#fff;" onclick="deleteRow(${et.sheetRow}, this)">⚠️ Biztosan törlöd? Koppints ide</button>`}`;
       } else if (state.activeSheet === "sync") {
         const bal = calcBalance();
@@ -1527,7 +1639,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
         const budgets = getBudgetsList();
         inner = `
           <div class="sheet-head"><span class="sheet-title">Havi költségkeretek</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
-          <div class="field"><label>Kategória</label><select id="bgtKat">${KIADAS_OPCIOK.filter(([v]) => v !== "Tartozás").map(([v, l]) => `<option value="${escAttr(v)}">${l}</option>`).join("")}</select></div>
+          <div class="field"><label>Kategória</label><select id="bgtKat">${getKiadasOpciok().filter(([v]) => v !== "Tartozás").map(([v, l]) => `<option value="${escAttr(v)}">${l}</option>`).join("")}</select></div>
           <div class="amount-big-wrap"><input class="amount-big tabular" type="number" inputmode="numeric" id="bgtOsszeg" placeholder="50000" /><span class="amount-unit">Ft/hó</span></div>
           <button class="btn-primary rpl" id="btnSaveBgt" onclick="submitBudget(this)">Keret mentése</button>
           ${Object.entries(budgets).length ? `<div style="margin-top:14px; border-top:1px solid var(--border); padding-top:10px;">
@@ -1557,7 +1669,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
           <div class="field"><label>Megnevezés</label><input type="text" id="fixNev" placeholder="pl. Spotify, Netflix, Internet" /></div>
           <div class="even-col field"><div><label>Összeg (Ft)</label><input type="number" inputmode="numeric" id="fixOsszeg" placeholder="3990" /></div><div><label>Nap (1–31)</label><input type="number" id="fixNap" value="1" /></div></div>
           <div class="even-col field">
-            <div><label>Kategória</label><select id="fixKat">${KIADAS_OPCIOK.filter(([v]) => v !== "Tartozás").map(([v, l]) => `<option value="${escAttr(v)}">${l}</option>`).join("")}</select></div>
+            <div><label>Kategória</label><select id="fixKat">${getKiadasOpciok().filter(([v]) => v !== "Tartozás").map(([v, l]) => `<option value="${escAttr(v)}">${l}</option>`).join("")}</select></div>
             <div><label>Ki fizeti?</label><select id="fixKi"><option ${state.owner === "Zsolt" ? "selected" : ""}>Zsolt</option><option ${state.owner === "Vivien" ? "selected" : ""}>Vivien</option></select></div>
           </div>
           <button class="btn-primary rpl" id="btnAddFix" onclick="submitNewFix(this)">Fix tétel mentése</button>`;
@@ -1589,6 +1701,16 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
             <div class="theme-opt rpl ${state.theme === "festive" ? "active" : ""}" onclick="setTheme('festive')"><div class="theme-swatch" style="background:linear-gradient(135deg,#e11d48,#fbbf24,#10b981);"></div>Karácsony</div>
           </div>
           <button class="btn-secondary rpl" style="margin-top:0;" onclick="toggleSound()">${state.soundOn ? "🔊 Hangeffektek: BE" : "🔇 Hangeffektek: KI"}</button>
+          <div class="field" style="margin-top:12px;"><label>💶 EUR árfolyam (Ft / 1 €)</label><div class="search-row" style="margin-bottom:0;"><input type="number" id="inpEurRate" value="${escAttr(state.eurRate)}" /><button class="btn-secondary rpl" style="width:92px; margin-top:0;" onclick="saveEurRate()">Mentés</button></div></div>
+          <div class="field" style="margin-top:10px;">
+            <label>🏷️ Saját kiadási kategóriák</label>
+            <div class="search-row" style="margin-bottom:0;">
+              <input type="text" id="inpCatEmoji" placeholder="🐶" style="width:54px; text-align:center; flex:none;" />
+              <input type="text" id="inpCatName" placeholder="pl. Kutya, Ruha..." onkeydown="if(event.key==='Enter')addCustomCat();" />
+              <button class="btn-secondary rpl" style="width:52px; margin-top:0;" onclick="addCustomCat()">＋</button>
+            </div>
+            ${state.customCats.length ? `<div class="custom-cat-list">${state.customCats.map(c => `<span class="custom-cat-tag">${escHtml(c.emoji || "🏷️")} ${escHtml(c.name)} <button onclick="removeCustomCat('${escAttr(c.name)}')">✕</button></span>`).join("")}</div>` : ""}
+          </div>
           <div class="field" style="margin-top:12px;"><label>🔐 API Token / PIN</label><input type="password" id="inpApiToken" value="${escAttr(state.apiToken)}" placeholder="A Code.gs SECRET kulcsa" /></div>
           <button class="btn-primary rpl" onclick="saveApiToken()">Token mentése és frissítés</button>
           <div class="even-col" style="margin-top:4px;"><button class="btn-secondary rpl" onclick="exportCsv()">📥 CSV export</button><button class="btn-secondary rpl" onclick="clearCache()">🧹 Cache törlés</button></div>`;
@@ -1609,17 +1731,20 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
       if (["vivien", "szeretlek", "titok", "❤️"].includes(megnev.toLowerCase())) {
         state.activeSheet = null; state.titkosMod = true; playSound("success"); burstParticles(btnEl); render(); return;
       }
-      const osszeg = parsePositiveAmount(state.ujOsszeg), datum = state.ujDatum || todayStr(), isBev = state.ujTipus === "bevetel";
-      let ki = state.ujKi, kat = isBev ? `Bevétel: ${state.ujBevKat}` : state.ujKiKat, veglegesNev = megnev;
+      const rawAmt = parsePositiveAmount(state.ujOsszeg), datum = state.ujDatum || todayStr(), isBev = state.ujTipus === "bevetel";
+      const isEur = state.ujCurrency === "EUR";
+      const osszeg = rawAmt !== null ? (isEur ? Math.round(rawAmt * state.eurRate) : rawAmt) : null;
+      let ki = state.ujKi, kat = isBev ? `Bevétel: ${state.ujBevKat}` : state.ujKiKat;
+      let veglegesNev = isEur && megnev ? `${megnev} (${rawAmt} €)` : megnev;
       if (isBev) { ki = state.ujBevKi.trim(); if (!ki) { playSound("error"); showToast("Add meg, kitől származik!"); return; } }
       else if (kat === "Tartozás") {
         const k1 = state.ujKiTart.trim(), k2 = state.ujKinekTart.trim();
         if (!k1 || !k2) { playSound("error"); showToast("Írd be mindkét nevet!"); return; }
-        ki = k1; veglegesNev = `${megnev} (${k1} → ${k2})`;
+        ki = k1; veglegesNev = `${veglegesNev} (${k1} → ${k2})`;
       }
       if (!megnev || osszeg === null) { playSound("error"); showToast("Írj be megnevezést és összeget!"); return; }
       await appendRow([datum, ki, kat, veglegesNev, osszeg], `Mentve: ${fmtNum(osszeg)} Ft ✨`, () => {
-        state.ujMegnev = ""; state.ujOsszeg = ""; state.ujDatum = ""; state.ujKiTart = ""; state.ujKinekTart = ""; state.activeSheet = null;
+        state.ujMegnev = ""; state.ujOsszeg = ""; state.ujDatum = ""; state.ujCurrency = "HUF"; state.ujKiTart = ""; state.ujKinekTart = ""; state.activeSheet = null;
       }, btnEl);
     }
     async function submitEditTx(btnEl) {
@@ -1759,5 +1884,20 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzqC2X5R5ETZe54Vt8RjuLd
       loadData();
     }
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.addEventListener("updatefound", () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", () => {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                showToast("Új verzió elérhető ✨", "Frissítés", () => {
+                  if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+                  window.location.reload();
+                });
+              }
+            });
+          });
+        }).catch(() => {});
+      });
     }
