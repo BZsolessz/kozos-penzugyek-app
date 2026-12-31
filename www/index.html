@@ -192,62 +192,7 @@
       50% { box-shadow: 0 12px 32px rgba(6, 182, 212, 0.50), 0 0 0 8px rgba(16, 185, 129, 0); }
     }
 
-    .app { max-width: 560px; margin: 0 auto; position: relative; z-index: 2; }
-
-    /* Horizontális swipe kártya-pakli (Carousel) */
-    .deck-wrap { position: relative; margin-bottom: 12px; }
-    .deck-scroll {
-      display: flex; gap: 12px; overflow-x: auto;
-      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
-      scrollbar-width: none; padding: 2px 2px 4px 2px;
-    }
-    .deck-scroll::-webkit-scrollbar { display: none; }
-    .deck-slide {
-      flex: 0 0 92%; scroll-snap-align: center;
-      margin-bottom: 0 !important;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .deck-dots {
-      display: flex; justify-content: center; gap: 6px; margin-top: 8px;
-    }
-    .deck-dot {
-      width: 6px; height: 6px; border-radius: 999px;
-      background: rgba(255,255,255,0.22); cursor: pointer;
-      transition: width 0.24s var(--spring), background 0.2s ease;
-    }
-    .deck-dot.active { width: 20px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-
-    /* Kompakt 2 oszlopos gyorsgomb rács */
-    .quick-grid-3 {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
-    }
-    .quick-mini {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 6px; border-radius: 14px;
-      background: var(--surface); border: 1px solid var(--border);
-      color: var(--text-2); font-size: 0.74rem; font-weight: 700; cursor: pointer;
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      transition: transform 0.18s var(--spring), border-color 0.2s ease;
-    }
-    .quick-mini:active { transform: scale(0.92); border-color: var(--border-hi); }
-
-    /* 2 oszlopos fő elrendezés tableten / desktopon */
-    .dash-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    .kpi-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .tx-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
-    .tx-grid .tx-row { margin-bottom: 0; }
-
-    @media (min-width: 720px) {
-      .app { max-width: 1020px; }
-      .deck-scroll { display: grid; grid-template-columns: 1.2fr 1fr 1fr; overflow: visible; gap: 12px; }
-      .deck-slide { flex: initial; }
-      .deck-dots { display: none; }
-      .dash-grid { grid-template-columns: 1.15fr 1fr; align-items: start; }
-      .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); }
-      .quick-grid-3 { grid-template-columns: repeat(6, 1fr); }
-      .tx-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .subtab-grid { grid-template-columns: repeat(7, 1fr); }
-    }
+    .app { max-width: 520px; margin: 0 auto; position: relative; z-index: 2; }
     .stagger {
       opacity: 0;
       animation: bentoIn 0.48s var(--smooth) forwards;
@@ -1776,27 +1721,7 @@
         </nav>`;
     }
 
-    function scrollDeckTo(idx) {
-      const el = document.getElementById("homeDeck");
-      if (!el) return;
-      const slide = el.children[idx];
-      if (slide) el.scrollTo({ left: slide.offsetLeft - 8, behavior: "smooth" });
-    }
-    function syncDeckDots() {
-      const el = document.getElementById("homeDeck");
-      if (!el) return;
-      const center = el.scrollLeft + el.clientWidth / 2;
-      let bestIdx = 0, bestDist = Infinity;
-      Array.from(el.children).forEach((ch, i) => {
-        const d = Math.abs((ch.offsetLeft + ch.clientWidth / 2) - center);
-        if (d < bestDist) { bestDist = d; bestIdx = i; }
-      });
-      document.querySelectorAll("#homeDeckDots .deck-dot").forEach((dot, i) => {
-        dot.classList.toggle("active", i === bestIdx);
-      });
-    }
-
-    // --- 1. HOME (HORIZONTAL DECK + BENTO) ---
+    // --- 1. HOME (BENTO DASHBOARD) ---
     function renderHome() {
       const bal = calcBalance();
       const ma = new Date();
@@ -1810,97 +1735,83 @@
       const daysInMonth = new Date(ma.getFullYear(), ma.getMonth() + 1, 0).getDate();
       const dailyAvg = Math.round(ms.osszKi / daysPassed);
       const saveRate = ms.osszBev > 0 ? Math.round(((ms.osszBev - ms.osszKi) / ms.osszBev) * 100) : 0;
-      const recent = [...state.rows].reverse().slice(0, 6);
+      const recent = [...state.rows].reverse().slice(0, 4);
 
       const topCat = ms.katList[0];
       const insight = topCat
-        ? `💡 Legnagyobb kiadás: <b>${escHtml(topCat[0])}</b> (${fmtFt(topCat[1].sum)})`
+        ? `💡 E havi legnagyobb kiadás: <b>${escHtml(topCat[0])}</b> (${fmtFt(topCat[1].sum)})`
         : `✨ Tiszta lap! Rögzítsétek az első e havi tételt a <b>+</b> gombbal.`;
 
       return `
-        <div class="deck-wrap stagger" style="--i:1;">
-          <div class="deck-scroll" id="homeDeck" onscroll="syncDeckDots()">
-            <section class="hero-card deck-slide">
-              <div>
-                <div class="hero-row">
-                  <span class="hero-lbl">Közös kassza</span>
-                  <span class="hero-pill">${HONAP_NEVEK[ma.getMonth()]}</span>
-                </div>
-                <div id="heroBal" class="hero-amount tabular ${bal < 0 ? "neg" : ""}">${fmtFt(state.privacyMode ? 0 : lastShownBalance)}</div>
-                <div class="hero-stats">
-                  <div class="hero-stat"><div class="hero-stat-lbl"><span style="color:var(--pos);">↑</span> Bevétel</div><div class="hero-stat-val tabular" style="color:var(--pos);">${fmtFt(ms.osszBev)}</div></div>
-                  <div class="hero-stat"><div class="hero-stat-lbl"><span style="color:var(--neg);">↓</span> Kiadás</div><div class="hero-stat-val tabular" style="color:#fecdd3;">${fmtFt(ms.osszKi)}</div></div>
-                </div>
-              </div>
-              <div class="hero-actions">
-                <button class="hero-btn primary rpl" onclick="openSheet('add')">＋ Új tétel</button>
-                <button class="hero-btn ghost rpl" onclick="openSheet('sync')">⚖️ Pontosítás</button>
-              </div>
-            </section>
-
-            <section class="card deck-slide">
-              <div class="card-head"><span class="card-title">Zsolt vs Vivien</span><button class="card-link" onclick="go('stat')">Stat →</button></div>
-              <div class="vs-row">
-                <div class="avatar-chip z">Z</div>
-                <div class="vs-center">
-                  ${halfDiff >= 100
-                    ? `<b>${whoMore}</b> <b class="tabular">${fmtFt(Math.abs(diff))}</b> előnyben<br>Felezés: <b style="color:var(--warn);" class="tabular">${whoLess} → ${fmtFt(halfDiff)}</b>`
-                    : `<b>Teljes egyensúly ✨</b><br>Fillérre ugyanannyit fizettetek.`}
-                </div>
-                <div class="avatar-chip v">V</div>
-              </div>
-              <div>
-                <div class="split-bar">
-                  <div class="split-z" style="width:${ms.osszKi > 0 ? (ms.zsoltKi / ms.osszKi * 100).toFixed(1) : 50}%"></div>
-                  <div class="split-v" style="width:${ms.osszKi > 0 ? (ms.vivienKi / ms.osszKi * 100).toFixed(1) : 50}%"></div>
-                </div>
-                <div class="split-legend tabular"><span>🟡 <b>${fmtFt(ms.zsoltKi)}</b></span><span>🟢 <b>${fmtFt(ms.vivienKi)}</b></span></div>
-              </div>
-            </section>
-
-            <section class="card deck-slide">
-              <div class="card-head"><span class="card-title">E havi megoszlás</span><button class="card-link" onclick="go('stat')">Részletek →</button></div>
-              ${renderDonutSvg(ms.katList, ms.osszKi)}
-            </section>
+        <section class="hero-card stagger" style="--i:1;">
+          <div class="hero-row">
+            <span class="hero-lbl">Közös kassza</span>
+            <span class="hero-pill">${HONAP_NEVEK[ma.getMonth()]}</span>
           </div>
-          <div class="deck-dots" id="homeDeckDots">
-            <span class="deck-dot active" onclick="scrollDeckTo(0)"></span>
-            <span class="deck-dot" onclick="scrollDeckTo(1)"></span>
-            <span class="deck-dot" onclick="scrollDeckTo(2)"></span>
+          <div id="heroBal" class="hero-amount tabular ${bal < 0 ? "neg" : ""}">${fmtFt(state.privacyMode ? 0 : lastShownBalance)}</div>
+          <div class="hero-stats">
+            <div class="hero-stat"><div class="hero-stat-lbl"><span style="color:var(--pos);">↑</span> Bevétel</div><div class="hero-stat-val tabular" style="color:var(--pos);">${fmtFt(ms.osszBev)}</div></div>
+            <div class="hero-stat"><div class="hero-stat-lbl"><span style="color:var(--neg);">↓</span> Kiadás</div><div class="hero-stat-val tabular" style="color:#fecdd3;">${fmtFt(ms.osszKi)}</div></div>
+          </div>
+          <div class="hero-actions">
+            <button class="hero-btn primary rpl" onclick="openSheet('add')">＋ Új tétel</button>
+            <button class="hero-btn ghost rpl" onclick="openSheet('sync')">⚖️ Pontosítás</button>
+          </div>
+        </section>
+
+        <div class="insight-pill stagger" style="--i:2;">
+          <span>${insight}</span>
+        </div>
+
+        <div class="bento-2 stagger" style="--i:3;">
+          <div class="bento-tile">
+            <div class="bento-lbl">Megtakarítás</div>
+            <div class="bento-val tabular" style="color:${saveRate >= 0 ? "var(--pos)" : "var(--neg)"};">${state.privacyMode ? "••%" : `${saveRate}%`}</div>
+            <div class="bento-sub">${saveRate >= 20 ? "Nagyon szép tempó!" : saveRate >= 0 ? "Egyensúlyban" : "Több ment ki"}</div>
+          </div>
+          <div class="bento-tile">
+            <div class="bento-lbl">Napi átlag</div>
+            <div class="bento-val tabular">${fmtCompact(dailyAvg)} <span style="font-size:0.74rem; color:var(--muted);">Ft</span></div>
+            <div class="bento-sub">Várható: ${fmtCompact(dailyAvg * daysInMonth)} / hó</div>
           </div>
         </div>
 
-        <div class="quick-grid-3 stagger" style="--i:2;">
-          <div class="quick-mini rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Élelmiszer & Háztartás'})">🛒 Vásárlás</div>
-          <div class="quick-mini rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Étterem & Randi'})">🍽️ Randi</div>
-          <div class="quick-mini rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Üzemanyag & Autó'})">⛽ Autó</div>
-          <div class="quick-mini rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Lakhatás & Rezsi'})">🏠 Rezsi</div>
-          <div class="quick-mini rpl" onclick="openSheet('add', {tipus:'bevetel', kat:'Közös kasszába befizetés'})">💰 Befizetés</div>
-          <div class="quick-mini rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Tartozás'})">💸 Tartozás</div>
+        <div class="quick-scroll stagger" style="--i:4;">
+          <div class="quick-pill rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Élelmiszer & Háztartás'})"><div class="quick-ico">🛒</div><span class="quick-lbl">Vásárlás</span></div>
+          <div class="quick-pill rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Étterem & Randi'})"><div class="quick-ico">🍽️</div><span class="quick-lbl">Randi</span></div>
+          <div class="quick-pill rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Üzemanyag & Autó'})"><div class="quick-ico">⛽</div><span class="quick-lbl">Autó</span></div>
+          <div class="quick-pill rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Lakhatás & Rezsi'})"><div class="quick-ico">🏠</div><span class="quick-lbl">Rezsi</span></div>
+          <div class="quick-pill rpl" onclick="openSheet('add', {tipus:'bevetel', kat:'Közös kasszába befizetés'})"><div class="quick-ico">💰</div><span class="quick-lbl">Befizetés</span></div>
+          <div class="quick-pill rpl" onclick="openSheet('add', {tipus:'kiadas', kat:'Tartozás'})"><div class="quick-ico">💸</div><span class="quick-lbl">Tartozás</span></div>
         </div>
 
-        <div class="dash-grid">
-          <div>
-            <div class="bento-2 stagger" style="--i:3;">
-              <div class="bento-tile">
-                <div class="bento-lbl">Megtakarítás</div>
-                <div class="bento-val tabular" style="color:${saveRate >= 0 ? "var(--pos)" : "var(--neg)"};">${state.privacyMode ? "••%" : `${saveRate}%`}</div>
-                <div class="bento-sub">${saveRate >= 20 ? "Nagyon szép tempó!" : saveRate >= 0 ? "Egyensúlyban" : "Több ment ki"}</div>
-              </div>
-              <div class="bento-tile">
-                <div class="bento-lbl">Napi átlag</div>
-                <div class="bento-val tabular">${fmtCompact(dailyAvg)} <span style="font-size:0.74rem; color:var(--muted);">Ft</span></div>
-                <div class="bento-sub">Várható: ${fmtCompact(dailyAvg * daysInMonth)} / hó</div>
-              </div>
+        <section class="card stagger" style="--i:5;">
+          <div class="card-head"><span class="card-title">Zsolt vs Vivien</span><button class="card-link" onclick="go('stat')">Statisztika →</button></div>
+          <div class="vs-row">
+            <div class="avatar-chip z">Z</div>
+            <div class="vs-center">
+              ${halfDiff >= 100
+                ? `<b>${whoMore}</b> <b class="tabular">${fmtFt(Math.abs(diff))}</b> előnyben<br>Felezéshez: <b style="color:var(--warn);" class="tabular">${whoLess} → ${fmtFt(halfDiff)}</b>`
+                : `<b>Teljes egyensúly ✨</b><br>Fillérre ugyanannyit fizettetek.`}
             </div>
-            <div class="insight-pill stagger" style="--i:4;"><span>${insight}</span></div>
+            <div class="avatar-chip v">V</div>
           </div>
+          <div class="split-bar">
+            <div class="split-z" style="width:${ms.osszKi > 0 ? (ms.zsoltKi / ms.osszKi * 100).toFixed(1) : 50}%"></div>
+            <div class="split-v" style="width:${ms.osszKi > 0 ? (ms.vivienKi / ms.osszKi * 100).toFixed(1) : 50}%"></div>
+          </div>
+          <div class="split-legend tabular"><span><b>${fmtFt(ms.zsoltKi)}</b></span><span><b>${fmtFt(ms.vivienKi)}</b></span></div>
+        </section>
 
-          <section class="card stagger" style="--i:5;">
-            <div class="card-head"><span class="card-title">Legutóbbi mozgások</span><button class="card-link" onclick="go('lista')">Mind (${state.rows.length}) →</button></div>
-            <div class="tx-grid">${recent.map(r => renderTxRow(r)).join("") || `<div style="font-size:0.82rem; color:var(--muted);">Még nincs tétel.</div>`}</div>
-          </section>
-        </div>`;
+        <section class="card stagger" style="--i:6;">
+          <div class="card-head"><span class="card-title">E havi megoszlás</span><span style="font-size:0.70rem; color:var(--muted);">Koppints egy sávra</span></div>
+          ${renderDonutSvg(ms.katList, ms.osszKi)}
+        </section>
+
+        <section class="card stagger" style="--i:7;">
+          <div class="card-head"><span class="card-title">Legutóbbi mozgások</span><button class="card-link" onclick="go('lista')">Mind (${state.rows.length}) →</button></div>
+          ${recent.map(r => renderTxRow(r)).join("") || `<div style="font-size:0.82rem; color:var(--muted);">Még nincs tétel.</div>`}
+        </section>`;
     }
 
     // --- 2. STAT ---
@@ -1986,25 +1897,23 @@
           </div>
           <button class="month-all-btn rpl ${isAll ? "active" : ""}" onclick="playSound('tap'); state.statIdoszak='${isAll ? (honapok[0] || todayStr().slice(0, 7)) : "OSSZES"}'; state.highlightCat=null; render();">Összes</button>
         </div>
-        <div class="dash-grid">
-          <section class="card stagger" style="--i:1;">
-            <div class="card-head" style="margin-bottom:4px;">
-              <span class="card-title">Nettó • ${state.statIdoszak === "OSSZES" ? "Minden hónap" : honapCimke(state.statIdoszak)}</span>
-              <button class="card-link" onclick="shareMonthlySummary('${escAttr(state.statIdoszak)}')">📤 Megosztás</button>
-            </div>
-            <div style="text-align:center; padding:2px 0 12px 0;">
-              <div class="tabular" style="font-size:1.9rem; font-weight:900; color:${ms.netto >= 0 ? "var(--pos)" : "var(--neg)"};">${fmtFt(ms.netto, true)}</div>
-            </div>
-            <div class="kpi-grid">
-              <div class="kpi-box"><div class="kpi-lbl">↑ Bevétel ${deltaTag(ms.osszBev, pms ? pms.osszBev : 0, false)}</div><div class="kpi-val tabular" style="color:var(--pos);">${fmtFt(ms.osszBev)}</div></div>
-              <div class="kpi-box"><div class="kpi-lbl">↓ Kiadás ${deltaTag(ms.osszKi, pms ? pms.osszKi : 0, true)}</div><div class="kpi-val tabular" style="color:#fecdd3;">${fmtFt(ms.osszKi)}</div></div>
-            </div>
-          </section>
-          <section class="card stagger" style="--i:2;">
-            <div class="card-head"><span class="card-title">6 havi trend</span><span style="font-size:0.68rem; color:var(--muted);"><span style="color:var(--pos);">■</span> Bev. <span style="color:var(--neg);">■</span> Kiad.</span></div>
-            ${renderTrendChart(state.statIdoszak)}
-          </section>
-        </div>
+        <section class="card stagger" style="--i:1;">
+          <div class="card-head" style="margin-bottom:4px;">
+            <span class="card-title">Nettó • ${state.statIdoszak === "OSSZES" ? "Minden hónap" : honapCimke(state.statIdoszak)}</span>
+            <button class="card-link" onclick="shareMonthlySummary('${escAttr(state.statIdoszak)}')">📤 Megosztás</button>
+          </div>
+          <div style="text-align:center; padding:2px 0 12px 0;">
+            <div class="tabular" style="font-size:1.9rem; font-weight:900; color:${ms.netto >= 0 ? "var(--pos)" : "var(--neg)"};">${fmtFt(ms.netto, true)}</div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-lbl">↑ Bevétel ${deltaTag(ms.osszBev, pms ? pms.osszBev : 0, false)}</div><div class="kpi-val tabular" style="color:var(--pos);">${fmtFt(ms.osszBev)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">↓ Kiadás ${deltaTag(ms.osszKi, pms ? pms.osszKi : 0, true)}</div><div class="kpi-val tabular" style="color:#fecdd3;">${fmtFt(ms.osszKi)}</div></div>
+          </div>
+        </section>
+        <section class="card stagger" style="--i:2;">
+          <div class="card-head"><span class="card-title">6 havi trend</span><span style="font-size:0.68rem; color:var(--muted);"><span style="color:var(--pos);">■</span> Bev. <span style="color:var(--neg);">■</span> Kiad.</span></div>
+          ${renderTrendChart(state.statIdoszak)}
+        </section>
         <div class="seg cols-3 stagger" style="--i:3;">
           <div class="seg-btn rpl ${state.statSub === "kiadas" ? "active" : ""}" onclick="playSound('tab'); state.statSub='kiadas'; render();">Kiadások</div>
           <div class="seg-btn rpl ${state.statSub === "bevetel" ? "active" : ""}" onclick="playSound('tab'); state.statSub='bevetel'; render();">Bevételek</div>
@@ -2118,7 +2027,7 @@
       return `
         <section class="card stagger" style="--i:1;">
           <div class="card-head"><span class="card-title">Albérlet • ${HONAP_NEVEK[ma.getMonth()]}</span>${fizetve ? `<span class="badge ok">✓ Rendben</span>` : `<span class="badge warn">⏳ ${m.fizNap}. napig</span>`}</div>
-          <div class="kpi-grid-4">
+          <div class="kpi-grid">
             <div class="kpi-box"><div class="kpi-lbl">Bérleti díj</div><div class="kpi-val tabular" style="color:var(--warn);">${fmtFt(m.berletiDij)}</div></div>
             <div class="kpi-box"><div class="kpi-lbl">E havi</div><div class="kpi-val tabular" style="color:var(--pos);">${fmtFt(ehavi.reduce((s, r) => s + r.osszeg, 0))}</div></div>
             <div class="kpi-box"><div class="kpi-lbl">Kaució</div><div class="kpi-val tabular" style="color:var(--info);">${fmtFt(m.kaucio)}</div></div>
@@ -2220,7 +2129,7 @@
         if (!groups.length || groups[groups.length - 1].date !== d) groups.push({ date: d, items: [] });
         groups[groups.length - 1].items.push(r);
       });
-      const body = groups.length ? groups.map(g => `<div class="date-hdr"><span>${escHtml(friendlyDate(g.date))}</span><span>${g.items.length} tétel</span></div><div class="tx-grid">` + g.items.map(r => renderTxRow(r)).join("") + `</div>`).join("") : `<div class="card" style="text-align:center; color:var(--muted);">Nincs találat.</div>`;
+      const body = groups.length ? groups.map(g => `<div class="date-hdr"><span>${escHtml(friendlyDate(g.date))}</span><span>${g.items.length} tétel</span></div>` + g.items.map(r => renderTxRow(r)).join("")).join("") : `<div class="card" style="text-align:center; color:var(--muted);">Nincs találat.</div>`;
       return summary + body + (list.length > state.naploLimit ? `<button class="btn-secondary rpl" onclick="playSound('tap'); state.naploLimit+=35; updateNaploResults();">⬇️ Több betöltése (${list.length - state.naploLimit})</button>` : "");
     }
     function updateNaploResults() { const el = document.getElementById("naploResults"); if (el) el.innerHTML = getNaploResultsHtml(); }
