@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060f0d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Közös Pénz" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <title>Közös Pénzügyek 🎄</title>
   <style>
     :root {
@@ -813,9 +821,16 @@
       return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
     }
+
+    function escHtml(str) {
+      return escAttr(str);
+    }
+
+    let isSaving = false;
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -905,16 +920,41 @@
         }));
         if (!silent) render();
       } catch (err) {
-        document.getElementById("appRoot").innerHTML = `<div class="glass-card"><b>Csatlakozási hiba:</b> ${err.message}<br><br><button class="btn-primary" onclick="loadData()">Újrapróbálás</button></div>`;
+        document.getElementById("appRoot").innerHTML = `<div class="glass-card"><b>Csatlakozási hiba:</b> ${escHtml(err.message)}<br><br><button class="btn-primary" onclick="loadData()">Újrapróbálás</button></div>`;
       }
     }
 
-    async function appendRow(rowArr, toastMsg, onSuccess = null) {
+    async function checkApiResponse(res) {
+      if (!res.ok) {
+        throw new Error(`HTTP hiba: ${res.status}`);
+      }
+      const text = await res.text();
+      if (!text) return;
+      let data = null;
       try {
-        await fetch(API_URL, {
+        data = JSON.parse(text);
+      } catch (e) {
+        return;
+      }
+      if (data && typeof data === "object" && data.status && data.status !== "ok") {
+        throw new Error(data.message || data.error || "Szerverhiba");
+      }
+    }
+
+    async function appendRow(rowArr, toastMsg, onSuccess = null, btnEl = null) {
+      if (isSaving) return false;
+      isSaving = true;
+      const origText = btnEl ? btnEl.textContent : "";
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "Mentés...";
+      }
+      try {
+        const res = await fetch(API_URL, {
           method: "POST",
           body: JSON.stringify({ action: "append", row: rowArr })
         });
+        await checkApiResponse(res);
         if (onSuccess) onSuccess();
         hangeffekt("siker");
         showToast(toastMsg);
@@ -922,24 +962,39 @@
         return true;
       } catch (e) {
         hangeffekt("hiba");
-        showToast("Mentési hiba! ❌");
+        showToast(`Mentési hiba! ❌${e.message ? " (" + e.message + ")" : ""}`);
         return false;
+      } finally {
+        isSaving = false;
+        if (btnEl && document.body.contains(btnEl)) {
+          btnEl.disabled = false;
+          btnEl.textContent = origText;
+        }
       }
     }
 
-    async function deleteRow(sheetRow) {
+    async function deleteRow(sheetRow, btnEl = null) {
+      if (isSaving) return;
+      isSaving = true;
+      if (btnEl) btnEl.disabled = true;
       try {
-        await fetch(API_URL, {
+        const res = await fetch(API_URL, {
           method: "POST",
           body: JSON.stringify({ action: "delete", rowIndex: sheetRow })
         });
+        await checkApiResponse(res);
         state.torlesSor = null;
         hangeffekt("torles");
         showToast("Törölve! 🗑️");
         await loadData();
       } catch (e) {
         hangeffekt("hiba");
-        showToast("Törlési hiba! ❌");
+        showToast(`Törlési hiba! ❌${e.message ? " (" + e.message + ")" : ""}`);
+      } finally {
+        isSaving = false;
+        if (btnEl && document.body.contains(btnEl)) {
+          btnEl.disabled = false;
+        }
       }
     }
 
@@ -1041,7 +1096,7 @@
               Írd be a valós bankszámla egyenlegedet — a rendszer rögzíti a különbözetet anélkül, hogy torzítaná a havi statisztikákat.
             </div>
             <input type="number" id="inpValosEgyenleg" placeholder="pl. 142500" />
-            <button class="btn-primary" onclick="saveBalanceSync(${bal})">✅ Egyenleg rögzítése erre az összegre</button>
+            <button class="btn-primary" id="btnSaveSync" onclick="saveBalanceSync(${bal}, this)">✅ Egyenleg rögzítése erre az összegre</button>
           </div>
         </div>
 
@@ -1155,8 +1210,7 @@
       }
 
       const btn = document.getElementById("btnSaveUj");
-      btn.disabled = true; btn.textContent = "Mentés...";
-      const ok = await appendRow(
+      await appendRow(
         [datum, ki, kat, veglegesNev, osszeg],
         `Mentve: ${veglegesNev} (${fmtFt(osszeg)} Ft) 🎄`,
         () => {
@@ -1165,28 +1219,31 @@
           state.ujDatum = "";
           state.ujKiTart = "";
           state.ujKinekTart = "";
-        }
+        },
+        btn
       );
-      if (!ok && btn) {
-        btn.disabled = false;
-        btn.textContent = "🎄 Rögzítés a felhőbe";
-      }
     }
 
-    async function saveBalanceSync(aktBal) {
-      const valos = Number(document.getElementById("inpValosEgyenleg").value);
-      if (isNaN(valos)) { hangeffekt("hiba"); showToast("Érvényes számot adj meg!"); return; }
+    async function saveBalanceSync(aktBal, btnEl = null) {
+      const raw = document.getElementById("inpValosEgyenleg").value.trim();
+      const valos = Number(raw);
+      if (raw === "" || !Number.isFinite(valos)) { hangeffekt("hiba"); showToast("Érvényes számot adj meg!"); return; }
       const elteres = valos - aktBal;
       if (elteres === 0) { showToast("Az egyenleg már pontosan ennyi!"); return; }
       const nev = `Egyenleg pontosítás (${fmtFt(aktBal)} → ${fmtFt(valos)} Ft)`;
-      state.syncOpen = false;
-      await appendRow([todayStr(), "Zsolt", "Egyenleg: Korrekció", nev, elteres], `Egyenleg beállítva: ${fmtFt(valos)} Ft ⚖️`);
+      const ok = await appendRow(
+        [todayStr(), "Zsolt", "Egyenleg: Korrekció", nev, elteres],
+        `Egyenleg beállítva: ${fmtFt(valos)} Ft ⚖️`,
+        () => { state.syncOpen = false; },
+        btnEl
+      );
+      if (ok) render();
     }
 
     // --- 2. STATISZTIKA ---
     function renderStat() {
       const nemHitel = state.rows.filter(r => !KIZART_KATEGORIAK.includes(r.kat));
-      const honapok = [...new Set(nemHitel.map(r => r.datum.slice(0, 7)).filter(h => h.length === 7))].sort().reverse();
+      const honapok = [...new Set(nemHitel.map(r => r.datum.slice(0, 7)).filter(h => /^\d{4}-\d{2}$/.test(h)))].sort().reverse();
       if (!state.statIdoszak && honapok.length) state.statIdoszak = honapok[0];
 
       const szurt = (state.statIdoszak === "OSSZES" || !state.statIdoszak)
@@ -1240,7 +1297,7 @@
               const pct = osszKi > 0 ? (v.sum / osszKi * 100).toFixed(1) : "0.0";
               return `<div class="cat-row" style="animation: fadeSlideUp 0.3s var(--smooth) ${idx * 0.04}s both;">
                 <div class="cat-top">
-                  <div><b>${k}</b> <span class="cat-pct">${pct}%</span></div>
+                  <div><b>${escHtml(k)}</b> <span class="cat-pct">${pct}%</span></div>
                   <div><b>${fmtFt(v.sum)} Ft</b> <span style="color:#94a3b8; font-size:0.72rem;">(${v.db})</span></div>
                 </div>
                 <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${Math.min(100, Number(pct))}%"></div></div>
@@ -1252,11 +1309,11 @@
         const bevMap = {};
         bevetelek.forEach(r => { bevMap[r.ki] = (bevMap[r.ki] || 0) + r.osszeg; });
         bodyHtml = `<div class="glass-card"><div class="glass-header"><span>💰 Befizetők aránya</span></div>
-          ${Object.entries(bevMap).map(([k, v]) => `<div class="cat-row"><div class="cat-top"><b>👤 ${k}</b><b style="color:#6ee7b7;">${fmtFt(v)} Ft</b></div></div>`).join("") || "Nincs bevétel."}
+          ${Object.entries(bevMap).map(([k, v]) => `<div class="cat-row"><div class="cat-top"><b>👤 ${escHtml(k)}</b><b style="color:#6ee7b7;">${fmtFt(v)} Ft</b></div></div>`).join("") || "Nincs bevétel."}
         </div>`;
       } else {
         bodyHtml = `<div class="glass-card"><div class="glass-header"><span>💸 Tartozások</span></div>
-          ${tartozasok.map(r => `<div class="cat-row"><div class="cat-top"><b>${r.megnev}</b><b style="color:#fda4af;">${fmtFt(r.osszeg)} Ft</b></div></div>`).join("") || "Nincs tartozás."}
+          ${tartozasok.map(r => `<div class="cat-row"><div class="cat-top"><b>${escHtml(r.megnev)}</b><b style="color:#fda4af;">${fmtFt(r.osszeg)} Ft</b></div></div>`).join("") || "Nincs tartozás."}
         </div>`;
       }
 
@@ -1325,7 +1382,7 @@
             <input type="checkbox" id="albKasszabol" ${state.albKasszabol ? "checked" : ""} onchange="state.albKasszabol=this.checked;" style="width:20px; min-height:20px;" />
             💰 Levonom a közös kasszából is
           </label>
-          <button class="btn-primary" onclick="submitAlbBefiz()">🏠 Lakhatás befizetés mentése</button>
+          <button class="btn-primary" id="btnSaveAlbBefiz" onclick="submitAlbBefiz(this)">🏠 Lakhatás befizetés mentése</button>
         `;
       } else if (state.albAlNezet === "ora") {
         const oraRows = state.rows.filter(r => r.kat === "Albérlet: Óraállás");
@@ -1340,9 +1397,9 @@
           const prev = list.length >= 2 ? list[list.length - 2] : null;
           const diff = prev ? last.osszeg - prev.osszeg : null;
           return `<div class="meter-box" style="animation-delay:${idx * 0.05}s;">
-            <div style="display:flex; justify-content:space-between;"><b>${nev}</b><span style="font-weight:800; color:#7dd3fc;">${fmtFt(last.osszeg)}</span></div>
+            <div style="display:flex; justify-content:space-between;"><b>${escHtml(nev)}</b><span style="font-weight:800; color:#7dd3fc;">${fmtFt(last.osszeg)}</span></div>
             <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#94a3b8; margin-top:4px;">
-              <span>📅 ${last.datum}</span>
+              <span>📅 ${escHtml(last.datum)}</span>
               ${diff !== null && diff >= 0 ? `<span style="color:#6ee7b7;">(+${fmtFt(diff)} fogyasztás)</span>` : ""}
             </div>
           </div>`;
@@ -1361,7 +1418,7 @@
             <div><label>Dátum</label><input type="date" id="oraDatum" value="${todayStr()}" /></div>
           </div>
           <div class="field"><label>Megjegyzés</label><input type="text" id="oraMegj" placeholder="pl. Fotózva, diktálva" /></div>
-          <button class="btn-primary" onclick="submitOra()">💾 Óraállás mentése</button>
+          <button class="btn-primary" id="btnSaveOra" onclick="submitOra(this)">💾 Óraállás mentése</button>
         `;
       } else if (state.albAlNezet === "naplo") {
         const list = [...albPenz, ...state.rows.filter(r => r.kat === "Albérlet: Óraállás")].sort((a, b) => b.sheetRow - a.sheetRow);
@@ -1373,7 +1430,7 @@
           <div class="field"><label>Fizetési határnap (nap)</label><input type="number" id="setNap" value="${escAttr(fizNap)}" /></div>
           <div class="field"><label>Főbérlő neve / tel</label><input type="text" id="setFob" value="${escAttr(foberlo)}" /></div>
           <div class="field"><label>Megjegyzés</label><input type="text" id="setMegj" value="${escAttr(megj)}" /></div>
-          <button class="btn-primary" onclick="submitAlbAdatok()">💾 Lakás adatainak mentése</button>
+          <button class="btn-primary" id="btnSaveAlbAdatok" onclick="submitAlbAdatok(this)">💾 Lakás adatainak mentése</button>
         `;
       }
 
@@ -1389,8 +1446,8 @@
             <div class="kpi-mini-box"><div class="kpi-lbl">🛡️ Kaució</div><div class="kpi-val" style="color:#7dd3fc;">${fmtFt(kaucio)} Ft</div></div>
             <div class="kpi-mini-box"><div class="kpi-lbl">📊 Összes kiadás</div><div class="kpi-val">${fmtFt(osszAlbSum)} Ft</div></div>
           </div>
-          ${foberlo ? `<div style="font-size:0.75rem; color:#cbd5e1; margin-top:8px;">👤 ${foberlo}</div>` : ""}
-          ${megj ? `<div style="font-size:0.73rem; color:#94a3b8; margin-top:4px;">📝 ${megj}</div>` : ""}
+          ${foberlo ? `<div style="font-size:0.75rem; color:#cbd5e1; margin-top:8px;">👤 ${escHtml(foberlo)}</div>` : ""}
+          ${megj ? `<div style="font-size:0.73rem; color:#94a3b8; margin-top:4px;">📝 ${escHtml(megj)}</div>` : ""}
         </div>
 
         <div class="pills-row">
@@ -1403,7 +1460,7 @@
       `;
     }
 
-    async function submitAlbBefiz() {
+    async function submitAlbBefiz(btnEl = null) {
       syncAlbBefizInputs();
       const osszeg = Number(document.getElementById("albOsszeg").value);
       const datum = state.albDatum || todayStr();
@@ -1417,26 +1474,26 @@
         state.albOsszeg = null;
         state.albDatum = "";
         state.albKasszabol = true;
-      });
+      }, btnEl);
     }
 
-    async function submitOra() {
+    async function submitOra(btnEl = null) {
       const tipus = document.getElementById("oraTipus").value;
       const allas = Number(document.getElementById("oraAllas").value);
       const datum = document.getElementById("oraDatum").value || todayStr();
       const megj = document.getElementById("oraMegj").value.trim();
       if (allas <= 0) { hangeffekt("hiba"); showToast("Adj meg óraállást!"); return; }
-      await appendRow([datum, "Zsolt", "Albérlet: Óraállás", `${tipus}${megj ? " | " + megj : ""}`, allas], "Óraállás rögzítve! ⚡");
+      await appendRow([datum, "Zsolt", "Albérlet: Óraállás", `${tipus}${megj ? " | " + megj : ""}`, allas], "Óraállás rögzítve! ⚡", null, btnEl);
     }
 
-    async function submitAlbAdatok() {
+    async function submitAlbAdatok(btnEl = null) {
       const b = Number(document.getElementById("setBerleti").value) || 0;
       const k = Number(document.getElementById("setKaucio").value) || 0;
       const n = Number(document.getElementById("setNap").value) || 10;
       const f = document.getElementById("setFob").value.trim();
       const m = document.getElementById("setMegj").value.trim();
       const meta = `Albérlet adatok | kaucio:${k} | nap:${n} | foberlo:${f} | megj:${m}`;
-      await appendRow([todayStr(), "Zsolt", "Albérlet: Beállítás", meta, b], "Albérlet adatok frissítve! 🏡");
+      await appendRow([todayStr(), "Zsolt", "Albérlet: Beállítás", meta, b], "Albérlet adatok frissítve! 🏡", null, btnEl);
     }
 
     // --- 4. HITEL ---
@@ -1461,13 +1518,13 @@
         const pct = h.osszeg > 0 ? Math.min(100, (kifizetve / h.osszeg * 100)).toFixed(1) : "0.0";
 
         return `<div class="glass-card" style="animation-delay:${idx * 0.06}s;">
-          <div class="glass-header"><span>🏦 ${nev}</span><span>${pct}%</span></div>
+          <div class="glass-header"><span>🏦 ${escHtml(nev)}</span><span>${pct}%</span></div>
           <div class="kpi-two-grid">
             <div class="kpi-mini-box"><div class="kpi-lbl">Hátralévő tartozás</div><div class="kpi-val" style="color:#fde68a;">${fmtFt(hatralevo)} Ft</div></div>
             <div class="kpi-mini-box"><div class="kpi-lbl">E havi törlesztés</div><div class="kpi-val" style="color:#34d399;">${fmtFt(ehavi)} Ft</div></div>
           </div>
           <div class="prog-bg"><div class="prog-fill" style="width:${pct}%"></div></div>
-          <div style="font-size:0.72rem; color:#94a3b8; margin-top:8px;">🗓️ ${kezdet} → ${vege || "folyamatban"} • Kifizetve: ${fmtFt(kifizetve)} / ${fmtFt(h.osszeg)} Ft</div>
+          <div style="font-size:0.72rem; color:#94a3b8; margin-top:8px;">🗓️ ${escHtml(kezdet)} → ${escHtml(vege || "folyamatban")} • Kifizetve: ${fmtFt(kifizetve)} / ${fmtFt(h.osszeg)} Ft</div>
         </div>`;
       }).join("");
 
@@ -1478,24 +1535,24 @@
           <div class="glass-card">
             <div class="glass-header"><span>💸 Törlesztés rögzítése</span></div>
             <div class="field"><label>Melyik hitelhez?</label>
-              <select id="hitelValaszt">${hNevek.map(n => `<option value="${escAttr(n)}">${n}</option>`).join("")}</select>
+              <select id="hitelValaszt">${hNevek.map(n => `<option value="${escAttr(n)}">${escHtml(n)}</option>`).join("")}</select>
             </div>
             <div class="two-col field">
               <div><label>Összeg (Ft)</label><input type="number" id="hitelOsszeg" placeholder="pl. 50000" /></div>
               <div><label>Dátum</label><input type="date" id="hitelDatum" value="${todayStr()}" /></div>
             </div>
-            <button class="btn-primary" onclick="submitHitelTorlesztes()">✅ Levonás rögzítése</button>
+            <button class="btn-primary" id="btnSaveHitel" onclick="submitHitelTorlesztes(this)">✅ Levonás rögzítése</button>
           </div>
         ` : ""}
       `;
     }
 
-    async function submitHitelTorlesztes() {
+    async function submitHitelTorlesztes(btnEl = null) {
       const nev = document.getElementById("hitelValaszt").value;
       const osszeg = Number(document.getElementById("hitelOsszeg").value);
       const datum = document.getElementById("hitelDatum").value || todayStr();
       if (osszeg <= 0) { hangeffekt("hiba"); showToast("Adj meg összeget!"); return; }
-      await appendRow([datum, "Zsolt", "Hitel: Törlesztés", `${nev} – törlesztés`, osszeg], "Levonás rögzítve! 🏦");
+      await appendRow([datum, "Zsolt", "Hitel: Törlesztés", `${nev} – törlesztés`, osszeg], "Levonás rögzítve! 🏦", null, btnEl);
     }
 
     // --- 5. NAPLÓ ---
@@ -1515,11 +1572,11 @@
         <div class="tx-row-wrap" style="animation-delay:${delay}s;">
           <div class="${cls}" ${aktiv ? `onclick="playClick(); state.torlesSor=null; render();"` : ""}>
             <div style="min-width:0;">
-              <div class="tx-name">${nev}</div>
+              <div class="tx-name">${escHtml(nev)}</div>
               <div class="tx-sub">
-                <span class="tx-tag">${katLbl}</span>
-                <span>${r.ki}</span>
-                <span>• ${r.datum}</span>
+                <span class="tx-tag">${escHtml(katLbl)}</span>
+                <span>${escHtml(r.ki)}</span>
+                <span>• ${escHtml(r.datum)}</span>
                 ${aktiv ? `<span style="color:#fecdd3;">• mégse: koppints ide</span>` : ""}
               </div>
             </div>
@@ -1527,7 +1584,7 @@
           </div>
           ${!aktiv
             ? `<button class="del-btn" onclick="playClick(); state.torlesSor=${r.sheetRow}; render();">🗑️</button>`
-            : `<button class="del-btn confirm" onclick="deleteRow(${r.sheetRow})">✅</button>`
+            : `<button class="del-btn confirm" onclick="deleteRow(${r.sheetRow}, this)">✅</button>`
           }
         </div>
       `;
@@ -1577,6 +1634,12 @@
 
     initSnow();
     loadData();
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
