@@ -1201,14 +1201,18 @@
         state.isOffline = true;
         if (state.rows.length === 0) {
           state.isSyncing = false;
+          const isTokenErr = /token/i.test(String(err.message || ""));
           document.getElementById("appRoot").innerHTML = `
             <div class="card stagger" style="margin-top:24px; text-align:center;">
-              <div style="font-size:2.2rem; margin-bottom:8px;">⚠️</div>
-              <div style="font-weight:800; margin-bottom:6px;">Nem sikerült csatlakozni</div>
-              <div style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">${escHtml(err.message)}</div>
-              <button class="btn-primary rpl" onclick="playSound('refresh'); loadData()">Újrapróbálás</button>
+              <div style="font-size:2.2rem; margin-bottom:8px;">${isTokenErr ? "🔐" : "⚠️"}</div>
+              <div style="font-weight:800; margin-bottom:6px;">${isTokenErr ? "API Token szükséges" : "Nem sikerült csatlakozni"}</div>
+              <div style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">${isTokenErr ? "Add meg a közös titkos kulcsot (tokent) az adatok betöltéséhez." : escHtml(err.message)}</div>
+              <button class="btn-primary rpl" onclick="${isTokenErr ? "openSheet('tokenPrompt')" : "playSound('refresh'); loadData()"}">${isTokenErr ? "🔐 Token megadása" : "Újrapróbálás"}</button>
               <button class="btn-secondary rpl" onclick="openSheet('settings')">⚙️ Beállítások / API Token</button>
             </div>`;
+          if (isTokenErr && !state.activeSheet) {
+            state.activeSheet = "tokenPrompt";
+          }
           renderDock(); renderSheet(); return;
         }
         showToast("Offline mód: helyi adatok ⚠️");
@@ -2156,6 +2160,19 @@
             <div><label>Ki fizeti?</label><select id="fixKi"><option>Zsolt</option><option>Vivien</option></select></div>
           </div>
           <button class="btn-primary rpl" id="btnAddFix" onclick="submitNewFix(this)">Fix tétel mentése</button>`;
+      } else if (state.activeSheet === "tokenPrompt") {
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">🔐 Üdv! Add meg a tokent</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div style="font-size:0.83rem; color:var(--text-2); line-height:1.5; margin-bottom:14px;">
+            Első belépéskor egyszer írd be a Google Apps Scriptben beállított <b>titkos kulcsot (API tokent)</b>.<br>
+            <span style="color:var(--muted); font-size:0.76rem;">A telefonod ezután megjegyzi, legközelebb már automatikusan betölt.</span>
+          </div>
+          <div class="field">
+            <label>API Token / PIN</label>
+            <input type="password" id="inpApiToken" value="${escAttr(state.apiToken)}" placeholder="Írd be vagy illeszd be a kulcsot..." autocomplete="off" onkeydown="if(event.key==='Enter')saveApiToken();" />
+          </div>
+          <button class="btn-primary rpl" onclick="saveApiToken()">Mentés és csatlakozás</button>
+          <button class="btn-secondary rpl" onclick="closeSheet()">Később</button>`;
       } else if (state.activeSheet === "settings") {
         inner = `
           <div class="sheet-head"><span class="sheet-title">Beállítások</span><button class="icon-btn rpl" onclick="closeSheet()">${ICONS.close}</button></div>
@@ -2308,7 +2325,13 @@
     applyTheme();
     initSnow();
     if (loadCache()) render();
-    loadData();
+    if (!state.apiToken) {
+      state.activeSheet = "tokenPrompt";
+      render();
+      renderSheet(true);
+    } else {
+      loadData();
+    }
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
