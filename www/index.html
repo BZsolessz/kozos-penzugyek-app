@@ -2,8 +2,8 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#060f0d" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,64 +11,90 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>Közös Pénzügyek 🎄</title>
+  <title>Közös Pénzügyek</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg-deep: #060f0d;
-      --glass-bg: rgba(11, 26, 21, 0.84);
-      --glass-border: rgba(251, 191, 36, 0.28);
-      --crimson: #e11d48;
-      --crimson-dark: #be123c;
-      --gold: #f59e0b;
-      --gold-light: #fde68a;
-      --pine: #10b981;
-      --pine-light: #6ee7b7;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --bg: #070b10;
+      --surface: rgba(15, 22, 30, 0.72);
+      --surface-strong: rgba(17, 25, 34, 0.92);
+      --surface-elev: rgba(24, 34, 46, 0.75);
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --accent: #10b981;
+      --accent-2: #06b6d4;
+      --accent-glow: rgba(16, 185, 129, 0.28);
+      --pos: #34d399;
+      --neg: #fb7185;
+      --warn: #fbbf24;
+      --info: #38bdf8;
+      --purple: #a78bfa;
+      --text: #f8fafc;
+      --text-2: #cbd5e1;
+      --muted: #8b9bb0;
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
+      --radius-sm: 12px;
+      --spring: cubic-bezier(0.32, 1.38, 0.56, 1);
       --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.theme-festive {
+      --bg: #060f0c;
+      --surface: rgba(12, 26, 22, 0.78);
+      --surface-strong: rgba(13, 28, 23, 0.94);
+      --border: rgba(251, 191, 36, 0.20);
+      --border-strong: rgba(251, 191, 36, 0.34);
+      --accent: #e11d48;
+      --accent-2: #10b981;
+      --accent-glow: rgba(225, 29, 72, 0.28);
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       min-height: 100vh;
-      color: var(--text-main);
-      background-color: var(--bg-deep);
-      background-image:
-        radial-gradient(circle at 14% 8%, rgba(225, 29, 72, 0.24) 0%, transparent 45%),
-        radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.24) 0%, transparent 46%),
-        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.16) 0%, transparent 38%),
-        radial-gradient(circle at 18% 88%, rgba(16, 185, 129, 0.16) 0%, transparent 50%),
-        radial-gradient(circle at 85% 86%, rgba(190, 18, 60, 0.18) 0%, transparent 48%),
-        linear-gradient(165deg, #050c0a 0%, #0a1b16 48%, #1a0b10 100%);
-      background-attachment: fixed;
-      padding: 12px 12px 52px 12px;
+      background-color: var(--bg);
+      color: var(--text);
       overflow-x: hidden;
     }
 
-    /* Könnyű karácsonyi hóesés a háttérben */
-    .snow-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(16, 185, 129, 0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 45% at 90% 5%, rgba(6, 182, 212, 0.13) 0%, transparent 55%),
+        radial-gradient(ellipse 65% 50% at 50% 105%, rgba(99, 102, 241, 0.10) 0%, transparent 60%),
+        linear-gradient(180deg, #060a0e 0%, #091016 55%, #070b10 100%);
+      background-attachment: fixed;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom)) 14px;
     }
+
+    body.theme-festive {
+      background-image:
+        radial-gradient(circle at 12% 4%, rgba(225, 29, 72, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 10%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.14) 0%, transparent 38%),
+        linear-gradient(170deg, #050c0a 0%, #0a1b16 52%, #180a10 100%);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Hóesés csak karácsonyi témában */
+    .snow-layer {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1;
+      display: none;
+    }
+    body.theme-festive .snow-layer { display: block; }
     .snowflake {
-      position: fixed;
-      top: -24px;
-      color: rgba(255, 255, 255, 0.78);
-      user-select: none;
-      text-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
-      will-change: transform;
-      animation: snowFall linear infinite;
+      position: fixed; top: -24px; color: rgba(255, 255, 255, 0.72);
+      user-select: none; will-change: transform; animation: snowFall linear infinite;
     }
     @keyframes snowFall {
       0% { transform: translate3d(0, -10px, 0) rotate(0deg); }
@@ -76,718 +102,639 @@
       100% { transform: translate3d(calc(var(--drift, 18px) * -0.4), 108vh, 0) rotate(360deg); }
     }
 
-    .container {
-      max-width: 600px;
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes barGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes vBarGrow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .app {
+      max-width: 520px;
       margin: 0 auto;
       position: relative;
       z-index: 2;
     }
+    .page-enter { animation: fadeUp 0.28s var(--smooth) both; }
 
-    /* Kulcskockás animációk */
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    /* Top Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 4px 2px 14px 2px;
     }
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.88); }
-      70% { opacity: 1; transform: scale(1.03); }
-      100% { opacity: 1; transform: scale(1); }
+    .brand { display: flex; align-items: center; gap: 11px; cursor: pointer; user-select: none; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(6, 182, 212, 0.20));
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.85rem; letter-spacing: -0.02em; color: #a7f3d0;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.14);
+      transition: transform 0.2s var(--spring);
     }
-    @keyframes treeSway {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-2px) rotate(5deg); }
+    body.theme-festive .brand-mark {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.30), rgba(16, 185, 129, 0.22));
+      border-color: rgba(251, 191, 36, 0.42);
+      font-size: 1.25rem;
     }
-    @keyframes toastBounce {
-      0% { opacity: 0; transform: translate(-50%, 24px) scale(0.9); }
-      70% { opacity: 1; transform: translate(-50%, -4px) scale(1.02); }
-      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .brand:active .brand-mark { transform: scale(0.92); }
+    .brand-name { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+    .brand-sub {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.72rem; color: var(--muted); margin-top: 2px;
     }
-    @keyframes festiveGlow {
-      0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 0 0 rgba(251, 191, 36, 0); }
-      50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.44), 0 0 18px rgba(225, 29, 72, 0.18); }
+    .sync-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--pos);
+      box-shadow: 0 0 8px var(--pos);
     }
-    @keyframes fillGrow {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
-    }
+    .sync-dot.offline { background: var(--neg); box-shadow: 0 0 8px var(--neg); }
+    .sync-dot.syncing { background: var(--warn); animation: pulseDot 1s ease-in-out infinite; }
 
-    .page-animate {
-      animation: fadeSlideUp 0.34s var(--smooth) both;
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      transition: transform 0.18s var(--spring), background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
+    .icon-btn:active { transform: scale(0.91); }
+    .icon-btn.active { color: var(--pos); border-color: rgba(52, 211, 153, 0.42); background: rgba(16, 185, 129, 0.14); }
+    .icon-btn svg { width: 18px; height: 18px; }
 
-    /* Kompakt mobilos felső app-sáv */
-    .app-header {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, rgba(12, 31, 25, 0.94), rgba(36, 13, 21, 0.92));
-      border: 1px solid rgba(251, 191, 36, 0.34);
-      border-radius: 20px;
-      padding: 13px 14px 11px 14px;
-      margin-bottom: 8px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      animation: festiveGlow 4.8s infinite ease-in-out;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    /* Virtual Metal Balance Card (Hero) */
+    .hero-card {
+      position: relative; overflow: hidden;
+      border-radius: var(--radius-xl);
+      padding: 20px 18px 16px 18px;
+      margin-bottom: 14px;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(52, 211, 153, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 10% 95%, rgba(6, 182, 212, 0.20) 0%, transparent 50%),
+        linear-gradient(145deg, rgba(16, 30, 36, 0.94) 0%, rgba(11, 19, 26, 0.96) 100%);
+      border: 1px solid rgba(110, 231, 183, 0.24);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
     }
-    .app-header::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #e11d48, #fbbf24, #10b981, #e11d48, #fbbf24);
-      opacity: 0.92;
+    body.theme-festive .hero-card {
+      background:
+        radial-gradient(circle at 90% 10%, rgba(225, 29, 72, 0.30) 0%, transparent 48%),
+        radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.24) 0%, transparent 50%),
+        linear-gradient(145deg, rgba(32, 16, 22, 0.94) 0%, rgba(12, 27, 22, 0.96) 100%);
+      border-color: rgba(251, 191, 36, 0.32);
     }
-    .app-brand { display: flex; align-items: center; gap: 10px; }
-    .tree-btn {
-      font-size: 1.5rem;
-      line-height: 1;
-      cursor: pointer;
-      user-select: none;
-      padding: 5px;
-      border-radius: 12px;
-      background: rgba(225, 29, 72, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      animation: treeSway 3.4s ease-in-out infinite;
-      transition: transform 0.2s var(--spring), background 0.2s ease;
+    .hero-card::after {
+      content: ""; position: absolute; top: -40%; right: -20%; width: 220px; height: 220px;
+      border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.05); pointer-events: none;
     }
-    .tree-btn:active {
-      animation: none;
-      transform: scale(1.26) rotate(18deg);
-      background: rgba(225, 29, 72, 0.34);
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .hero-lbl {
+      font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #94a3b8; display: flex; align-items: center; gap: 6px;
     }
-    .app-title { font-size: 1.02rem; font-weight: 700; color: #f8fafc; line-height: 1.2; }
-    .app-date { font-size: 0.72rem; color: #cbd5e1; margin-top: 2px; }
-
-    .balance-chip {
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid rgba(52, 211, 153, 0.44);
-      border-radius: 14px;
-      padding: 6px 11px;
-      text-align: right;
-      cursor: pointer;
-      transition: transform 0.2s var(--spring), box-shadow 0.2s ease, background 0.2s ease;
+    .hero-chip {
+      font-size: 0.68rem; font-weight: 600; color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 3px 9px; border-radius: 999px;
     }
-    .balance-chip:active { transform: scale(0.94); }
-    .balance-chip.neg {
-      background: rgba(225, 29, 72, 0.20);
-      border-color: rgba(251, 113, 133, 0.48);
+    .hero-amount {
+      font-size: 2.15rem; font-weight: 800; letter-spacing: -0.03em;
+      line-height: 1.1; color: #ffffff; margin: 4px 0 14px 0;
     }
-    .balance-lbl {
-      font-size: 0.60rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #cbd5e1;
-      display: block;
+    .hero-amount.neg { color: #fda4af; }
+    .hero-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
     }
-    .balance-val { font-size: 0.95rem; font-weight: 800; color: #6ee7b7; white-space: nowrap; }
-    .balance-chip.neg .balance-val { color: #fda4af; }
-
-    /* Egyenleg pontosító lenyíló */
-    .sync-panel {
-      background: rgba(11, 24, 20, 0.90);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      border-radius: 16px;
-      padding: 10px 13px;
-      margin-bottom: 10px;
-      font-size: 0.82rem;
-      transition: border-color 0.25s ease;
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px; padding: 9px 11px;
     }
-    .sync-toggle {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      font-weight: 600;
+    .hero-stat-lbl { font-size: 0.68rem; color: #94a3b8; display: flex; align-items: center; gap: 5px; }
+    .hero-stat-val { font-size: 0.98rem; font-weight: 700; margin-top: 2px; }
+    .hero-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
+    .hero-btn {
+      min-height: 42px; border-radius: 13px; border: 1px solid transparent;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.18s var(--spring), filter 0.18s ease;
+    }
+    .hero-btn:active { transform: scale(0.95); }
+    .hero-btn.primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #04130d; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+    body.theme-festive .hero-btn.primary {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff; box-shadow: 0 8px 20px rgba(225, 29, 72, 0.30);
+    }
+    .hero-btn.ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
       color: #e2e8f0;
-      transition: opacity 0.15s ease;
-    }
-    .sync-toggle:active { opacity: 0.75; }
-    .sync-arrow {
-      display: inline-block;
-      transition: transform 0.3s var(--spring);
-    }
-    .sync-arrow.open { transform: rotate(180deg); }
-    .sync-body {
-      max-height: 0;
-      overflow: hidden;
-      opacity: 0;
-      transition: max-height 0.35s var(--smooth), opacity 0.28s ease, margin-top 0.3s ease, padding-top 0.3s ease;
-    }
-    .sync-body.open {
-      max-height: 220px;
-      opacity: 1;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255,255,255,0.08);
     }
 
-    /* Felső kompakt mobilos menüsáv */
-    .top-nav-bar {
-      width: 100%;
-      background: rgba(11, 24, 20, 0.90);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      border-radius: 18px;
-      padding: 5px;
+    /* Quick Shortcuts */
+    .quick-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .quick-tile {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 11px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      cursor: pointer; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      transition: transform 0.2s var(--spring), border-color 0.2s ease;
+    }
+    .quick-tile:active { transform: scale(0.92); border-color: var(--border-strong); }
+    .quick-ico {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+    }
+    .quick-lbl { font-size: 0.68rem; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
       margin-bottom: 12px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 7px 2px;
-      border-radius: 13px;
-      color: #94a3b8;
-      font-size: 0.68rem;
-      font-weight: 600;
-      gap: 2px;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.26s var(--spring);
-    }
-    .nav-item:active { transform: scale(0.91); }
-    .nav-item-ico {
-      font-size: 1.15rem;
-      line-height: 1.1;
-      transition: transform 0.3s var(--spring);
-    }
-    .nav-item.active {
-      background: linear-gradient(135deg, rgba(190, 18, 60, 0.68), rgba(4, 120, 87, 0.68));
-      border-color: rgba(253, 224, 71, 0.68);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.26);
-    }
-    .nav-item.active .nav-item-ico {
-      transform: translateY(-2px) scale(1.14);
-    }
-
-    /* Szekciók és kártyák */
-    .sec-title {
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--gold-light);
-      margin: 8px 0 8px 2px;
-    }
-    .glass-card {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 14px;
-      margin-bottom: 12px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
-      animation: fadeSlideUp 0.35s var(--smooth) both;
-    }
-    .glass-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--gold-light);
-      margin-bottom: 10px;
-      gap: 6px;
-    }
-
-    /* Segmented radio (Kiadás/Bevétel, Zsolt/Vivien) */
-    .seg-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: rgba(8, 18, 15, 0.88);
-      border: 1px solid rgba(251, 191, 36, 0.26);
-      border-radius: 15px;
-      padding: 5px;
-      margin-bottom: 10px;
-    }
-    .seg-btn {
-      padding: 10px;
-      border-radius: 11px;
-      text-align: center;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #94a3b8;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.24s var(--spring);
-    }
-    .seg-btn:active { transform: scale(0.95); }
-    .seg-btn.active {
-      background: linear-gradient(135deg, rgba(190, 18, 60, 0.66), rgba(4, 120, 87, 0.66));
-      border-color: rgba(253, 224, 71, 0.65);
-      color: #ffffff;
-      box-shadow: 0 3px 12px rgba(225, 29, 72, 0.22);
-    }
-
-    /* 3 oszlopos mobilos kategória rács */
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       margin-bottom: 12px;
     }
-    .cat-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
-    .cat-chip {
-      background: rgba(11, 25, 20, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      color: #e2e8f0;
-      min-height: 44px;
-      padding: 6px 4px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.22s var(--spring), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    .card-title {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted);
     }
-    .cat-chip:active { transform: scale(0.93); }
-    .cat-chip.active {
-      background: linear-gradient(135deg, #be123c, #047857);
-      border-color: rgba(253, 224, 71, 0.80);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(190, 18, 60, 0.30);
-      transform: scale(1.02);
+    .card-link {
+      font-size: 0.75rem; font-weight: 600; color: var(--pos);
+      cursor: pointer; background: none; border: none; padding: 2px 0;
     }
 
-    /* Inputok és gombok */
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.74rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
-    input, select {
-      width: 100%;
-      background-color: rgba(8, 17, 14, 0.90);
-      border: 1px solid rgba(251, 191, 36, 0.30);
-      border-radius: 13px;
-      color: #f8fafc;
-      font-size: 16px;
-      min-height: 45px;
-      padding: 0 12px;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    /* Settle / Split Card */
+    .settle-banner {
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.11), rgba(16, 185, 129, 0.09));
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: 16px; padding: 12px 13px;
     }
-    input:focus, select:focus {
-      border-color: #fde047;
-      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.16);
+    .settle-banner.even {
+      background: rgba(16, 185, 129, 0.10);
+      border-color: rgba(52, 211, 153, 0.25);
     }
-    .two-col { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
-    .even-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .settle-ico {
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      background: rgba(251, 191, 36, 0.16); display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+    }
+    .settle-banner.even .settle-ico { background: rgba(16, 185, 129, 0.18); }
+    .settle-text { font-size: 0.82rem; line-height: 1.38; color: var(--text-2); }
+    .settle-text b { color: var(--text); }
 
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(135deg, #be123c, #9f1239 40%, #047857);
-      border: 1px solid rgba(253, 224, 71, 0.72);
-      border-radius: 15px;
-      min-height: 48px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #ffffff;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(190, 18, 60, 0.30);
-      margin-top: 4px;
-      transition: transform 0.2s var(--spring), box-shadow 0.2s ease, filter 0.2s ease;
+    /* Split Bar */
+    .split-bar {
+      height: 8px; border-radius: 999px; overflow: hidden;
+      background: rgba(255, 255, 255, 0.07); display: flex; margin: 10px 0 6px 0;
     }
-    .btn-primary:active {
-      transform: scale(0.96);
-      filter: brightness(1.08);
-    }
-    .btn-primary:disabled { opacity: 0.6; }
+    .split-z { background: linear-gradient(90deg, #f59e0b, #fbbf24); height: 100%; transform-origin: left; animation: barGrow 0.6s var(--smooth) both; }
+    .split-v { background: linear-gradient(90deg, #10b981, #34d399); height: 100%; transform-origin: right; animation: barGrow 0.6s var(--smooth) both; }
+    .split-legend { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-2); }
 
-    /* Pills vízszintes görgethető sáv */
+    /* Donut Chart */
+    .donut-wrap {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .donut-svg-box { position: relative; width: 132px; height: 132px; flex-shrink: 0; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; pointer-events: none;
+    }
+    .donut-center-lbl { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .donut-center-val { font-size: 0.86rem; font-weight: 800; color: var(--text); margin-top: 1px; }
+    .donut-legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .legend-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 0.76rem; color: var(--text-2); cursor: pointer;
+    }
+    .legend-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .legend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .legend-pct { font-weight: 700; color: var(--text); white-space: nowrap; }
+
+    /* 6-Month Bar Chart */
+    .trend-chart {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+      align-items: end; height: 112px; padding-top: 12px;
+    }
+    .trend-col { display: flex; flex-direction: column; align-items: center; height: 100%; gap: 6px; }
+    .trend-bars {
+      flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px;
+    }
+    .trend-bar {
+      width: 9px; border-radius: 4px 4px 2px 2px; min-height: 3px;
+      transform-origin: bottom; animation: vBarGrow 0.6s var(--smooth) both;
+    }
+    .trend-bar.inc { background: linear-gradient(180deg, #34d399, rgba(16, 185, 129, 0.35)); }
+    .trend-bar.exp { background: linear-gradient(180deg, #fb7185, rgba(244, 63, 94, 0.35)); }
+    .trend-lbl { font-size: 0.64rem; color: var(--muted); font-weight: 600; text-transform: capitalize; }
+    .trend-col.active .trend-lbl { color: var(--text); }
+
+    /* Category List */
+    .cat-row { padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.055); }
+    .cat-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .cat-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem; margin-bottom: 6px; gap: 8px; }
+    .cat-bar-bg { height: 6px; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; }
+    .cat-bar-fill { height: 100%; border-radius: 999px; transform-origin: left; animation: barGrow 0.6s var(--smooth) both; }
+    .pct-badge {
+      font-size: 0.66rem; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07); color: var(--text-2); margin-left: 4px;
+    }
+
+    /* Pills & Segmented Controls */
     .pills-row {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
       scrollbar-width: none;
     }
     .pills-row::-webkit-scrollbar { display: none; }
-    .pill-btn {
-      background: rgba(11, 24, 20, 0.90);
-      color: #e2e8f0;
-      border: 1px solid rgba(251, 191, 36, 0.30);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: transform 0.2s var(--spring), background 0.2s ease, border-color 0.2s ease;
+    .pill {
+      padding: 7px 13px; border-radius: 999px; white-space: nowrap;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-2); font-size: 0.77rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s var(--spring);
     }
-    .pill-btn:active { transform: scale(0.93); }
-    .pill-btn.active {
-      background: linear-gradient(135deg, rgba(190, 18, 60, 0.90), rgba(4, 120, 87, 0.90));
-      border-color: #fde047;
+    .pill:active { transform: scale(0.93); }
+    .pill.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.50);
+      color: #a7f3d0;
+    }
+    body.theme-festive .pill.active {
+      background: rgba(225, 29, 72, 0.24);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: rgba(6, 10, 14, 0.62); border: 1px solid var(--border);
+      border-radius: 14px; padding: 4px; margin-bottom: 12px;
+    }
+    .seg.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-btn {
+      padding: 9px 6px; border-radius: 10px; text-align: center;
+      font-size: 0.81rem; font-weight: 700; color: var(--muted);
+      cursor: pointer; transition: all 0.2s var(--spring);
+    }
+    .seg-btn:active { transform: scale(0.95); }
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.10); color: #fff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Transaction Rows */
+    .date-hdr {
+      font-size: 0.70rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--muted);
+      margin: 12px 4px 6px 4px;
+      display: flex; justify-content: space-between;
+    }
+    .tx-row {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 12px; margin-bottom: 7px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; cursor: pointer;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.18s var(--spring), border-color 0.18s ease, background 0.18s ease;
+    }
+    .tx-row:active { transform: scale(0.975); border-color: var(--border-strong); background: var(--surface-elev); }
+    .tx-row.settled { opacity: 0.56; }
+    .tx-ico {
+      width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 1.12rem;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .tx-ico.inc { background: rgba(16, 185, 129, 0.16); }
+    .tx-ico.exp { background: rgba(244, 63, 94, 0.14); }
+    .tx-ico.loan { background: rgba(56, 189, 248, 0.15); }
+    .tx-ico.rent { background: rgba(167, 139, 250, 0.15); }
+    .tx-ico.corr { background: rgba(251, 191, 36, 0.15); }
+    .tx-mid { flex: 1; min-width: 0; }
+    .tx-title {
+      font-size: 0.87rem; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tx-meta {
+      font-size: 0.70rem; color: var(--muted); margin-top: 2px;
+      display: flex; align-items: center; gap: 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tx-amt { font-size: 0.90rem; font-weight: 700; white-space: nowrap; text-align: right; }
+    .tx-amt.inc { color: var(--pos); }
+    .tx-amt.exp { color: var(--text); }
+    .tx-amt.loan { color: var(--info); }
+    .tx-amt.rent { color: var(--purple); }
+    .tx-amt.corr { color: var(--warn); }
+    .tx-amt.debt { color: var(--neg); }
+
+    /* KPI mini grid */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px; padding: 11px 12px;
+    }
+    .kpi-lbl { font-size: 0.69rem; color: var(--muted); margin-bottom: 3px; }
+    .kpi-val { font-size: 1.02rem; font-weight: 800; color: var(--text); }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px 8px; margin-bottom: 10px; text-align: center;
+    }
+    .sum-lbl { font-size: 0.64rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .sum-val { font-size: 0.82rem; font-weight: 800; margin-top: 2px; }
+
+    /* Badges */
+    .badge {
+      font-size: 0.66rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .badge.ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.32); }
+    .badge.warn { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.32); }
+
+    /* Meter & Loan Cards */
+    .meter-card {
+      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 16px; padding: 12px 13px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .loan-flex { display: flex; align-items: center; gap: 14px; }
+    .ring-box { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+    .ring-center {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 800; color: var(--text);
+    }
+
+    /* Inputs & Buttons */
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; min-height: 46px; padding: 0 13px;
+      background: rgba(7, 11, 16, 0.80);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px; color: var(--text); font-size: 16px; outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, select:focus {
+      border-color: var(--pos);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
+    }
+    .amount-big-wrap {
+      position: relative; margin-bottom: 10px;
+    }
+    .amount-big {
+      width: 100%; min-height: 62px; font-size: 1.75rem; font-weight: 800;
+      text-align: center; letter-spacing: -0.02em; padding: 0 44px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-strong);
+      border-radius: 18px;
+    }
+    .amount-unit {
+      position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+      font-size: 0.92rem; font-weight: 700; color: var(--muted); pointer-events: none;
+    }
+    .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .preset-btn {
+      padding: 7px 4px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+      color: var(--text-2); font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      transition: transform 0.15s var(--spring), background 0.15s ease;
+    }
+    .preset-btn:active { transform: scale(0.92); background: rgba(16, 185, 129, 0.18); }
+    .two-col { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
+    .even-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .cat-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .cat-chip {
+      min-height: 44px; padding: 6px 5px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      color: var(--text-2); font-size: 0.73rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      cursor: pointer; transition: all 0.18s var(--spring);
+    }
+    .cat-chip:active { transform: scale(0.93); }
+    .cat-chip.active {
+      background: rgba(16, 185, 129, 0.20);
+      border-color: rgba(52, 211, 153, 0.55);
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.24);
+    }
+    body.theme-festive .cat-chip.active {
+      background: linear-gradient(135deg, rgba(190, 18, 60, 0.75), rgba(4, 120, 87, 0.75));
+      border-color: rgba(251, 191, 36, 0.65);
     }
 
-    /* Statisztika & KPI */
-    .kpi-hero-box {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(225, 29, 72, 0.15));
-      border: 1px solid rgba(253, 224, 71, 0.32);
-      border-radius: 16px;
-      padding: 12px 14px;
-      text-align: center;
-      margin-bottom: 8px;
-      animation: popIn 0.38s var(--spring) both;
+    .btn-primary {
+      width: 100%; min-height: 48px; border-radius: 15px; border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #04130d; font-size: 0.92rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.26);
+      transition: transform 0.18s var(--spring), opacity 0.2s ease;
     }
-    .kpi-two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .kpi-mini-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 14px;
-      padding: 10px 12px;
-      transition: transform 0.2s var(--spring);
+    body.theme-festive .btn-primary {
+      background: linear-gradient(135deg, #e11d48, #047857);
+      color: #fff; border: 1px solid rgba(251, 191, 36, 0.55);
     }
-    .kpi-mini-box:active { transform: scale(0.97); }
-    .kpi-lbl { font-size: 0.70rem; color: #cbd5e1; margin-bottom: 2px; }
-    .kpi-val { font-size: 1.05rem; font-weight: 800; color: #f8fafc; }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-primary:disabled { opacity: 0.55; }
 
-    .split-bar {
-      width: 100%; height: 10px; background: rgba(255, 255, 255, 0.09);
-      border-radius: 999px; overflow: hidden; display: flex; margin: 8px 0 4px 0;
+    .btn-secondary {
+      width: 100%; min-height: 44px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.055); border: 1px solid var(--border-strong);
+      color: var(--text-2); font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      margin-top: 8px; transition: transform 0.18s var(--spring);
     }
-    .split-zsolt {
-      background: linear-gradient(90deg, #f59e0b, #fde047);
-      height: 100%;
-      transform-origin: left;
-      animation: fillGrow 0.6s var(--smooth) both;
+    .btn-secondary:active { transform: scale(0.97); }
+    .btn-danger {
+      width: 100%; min-height: 44px; border-radius: 14px;
+      background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fda4af; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      margin-top: 8px; transition: transform 0.18s var(--spring);
     }
-    .split-vivien {
-      background: linear-gradient(90deg, #10b981, #34d399);
-      height: 100%;
-      transform-origin: right;
-      animation: fillGrow 0.6s var(--smooth) both;
+    .btn-danger:active { transform: scale(0.97); }
+    .btn-sm {
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.36);
+      border-radius: 10px; padding: 6px 10px; color: #6ee7b7;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
+    .btn-sm:active { transform: scale(0.94); }
 
-    .cat-row { padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-    .cat-row:last-child { border-bottom: none; }
-    .cat-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; margin-bottom: 5px; }
-    .cat-pct {
-      background: rgba(225, 29, 72, 0.22); border: 1px solid rgba(253, 224, 71, 0.40);
-      color: #fde68a; font-weight: 700; font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; margin-left: 4px;
+    /* Search Bar */
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .search-input-wrap { position: relative; flex: 1; }
+    .search-input-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 17px; height: 17px; color: var(--muted); pointer-events: none;
     }
-    .cat-bar-bg { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
-    .cat-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #e11d48, #fbbf24, #10b981);
-      transform-origin: left;
-      animation: fillGrow 0.65s var(--smooth) both;
-    }
+    .search-input-wrap input { padding-left: 38px; min-height: 44px; font-size: 0.92rem; }
 
-    /* Albérlet & Mérőóra & Hitel */
-    .badge-ok {
-      background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.45);
-      color: #6ee7b7; padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
+    /* Bottom Navigation Dock */
+    .bottom-dock {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      width: calc(100% - 20px); max-width: 492px;
+      background: rgba(12, 18, 25, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 26px; padding: 6px 8px;
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      z-index: 500;
     }
-    .badge-warn {
-      background: rgba(225, 29, 72, 0.22); border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fde68a; padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
+    .dock-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 2px; border-radius: 16px;
+      color: var(--muted); font-size: 0.63rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s var(--spring);
     }
-    .meter-box {
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(125, 211, 252, 0.28);
-      border-left: 4px solid #7dd3fc; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
-      animation: fadeSlideUp 0.3s var(--smooth) both;
-    }
-    .prog-bg { width: 100%; height: 9px; background: rgba(255,255,255,0.09); border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .prog-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #e11d48, #fbbf24, #10b981);
-      border-radius: 999px;
-      transform-origin: left;
-      animation: fillGrow 0.7s var(--smooth) both;
-    }
+    .dock-item:active { transform: scale(0.90); }
+    .dock-item svg { width: 20px; height: 20px; stroke-width: 1.9; }
+    .dock-item.active { color: var(--pos); }
+    body.theme-festive .dock-item.active { color: #fde68a; }
 
-    /* Tranzakció kártyák */
-    .tx-row-wrap {
-      display: flex;
-      gap: 6px;
-      align-items: stretch;
-      margin-bottom: 6px;
-      animation: fadeSlideUp 0.32s var(--smooth) both;
+    .dock-fab {
+      width: 50px; height: 50px; margin: -18px auto 0 auto; border-radius: 18px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      border: 2px solid rgba(7, 11, 16, 0.9);
+      color: #04130d; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.42);
+      cursor: pointer; transition: transform 0.2s var(--spring);
     }
-    .tx-item {
-      flex: 1;
-      background: linear-gradient(135deg, rgba(12, 27, 22, 0.90), rgba(16, 17, 20, 0.85));
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-left: 4px solid #e11d48;
-      border-radius: 15px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      transition: transform 0.2s var(--spring), background 0.25s ease, border-color 0.25s ease;
+    body.theme-festive .dock-fab {
+      background: linear-gradient(135deg, #e11d48, #fbbf24);
+      color: #fff; box-shadow: 0 10px 26px rgba(225, 29, 72, 0.42);
     }
-    .tx-item:active { transform: scale(0.985); }
-    .tx-bev { border-left-color: #10b981; }
-    .tx-hitel { border-left-color: #7dd3fc; }
-    .tx-tart { border-left-color: #fb7185; }
-    .tx-alb { border-left-color: #c084fc; }
-    .tx-korr { border-left-color: #fde047; }
-    .tx-del {
-      background: rgba(136, 19, 55, 0.56);
-      border-color: rgba(251, 113, 133, 0.72);
-      border-left-color: #f43f5e;
-      cursor: pointer;
-    }
-    .tx-name { font-size: 0.88rem; font-weight: 600; color: #f8fafc; line-height: 1.25; word-break: break-word; }
-    .tx-sub { font-size: 0.70rem; color: #94a3b8; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-    .tx-tag { background: rgba(255, 255, 255, 0.08); padding: 1px 7px; border-radius: 999px; color: #e2e8f0; font-size: 0.66rem; }
-    .tx-val { font-size: 0.92rem; font-weight: 800; white-space: nowrap; text-align: right; }
-    .del-btn {
-      width: 44px;
-      background: rgba(11, 24, 20, 0.90);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      color: #f8fafc;
-      font-size: 1rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.2s var(--spring), background 0.2s ease;
-    }
-    .del-btn:active { transform: scale(0.9); }
-    .del-btn.confirm {
-      background: linear-gradient(135deg, #be123c, #047857);
-      border-color: #fde047;
-      animation: popIn 0.25s var(--spring) both;
-    }
+    .dock-fab:active { transform: scale(0.88); }
+    .dock-fab svg { width: 24px; height: 24px; stroke-width: 2.5; }
 
-    /* Toast értesítés */
+    /* Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 10, 0.72);
+      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      z-index: 800; display: flex; align-items: flex-end; justify-content: center;
+      animation: fadeIn 0.18s ease both;
+    }
+    .sheet {
+      width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+      background: linear-gradient(180deg, rgba(16, 24, 33, 0.99), rgba(10, 15, 22, 0.99));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-bottom: none;
+      border-radius: 28px 28px 0 0;
+      padding: 10px 16px calc(20px + env(safe-area-inset-bottom)) 16px;
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.55);
+      animation: sheetUp 0.28s var(--smooth) both;
+    }
+    .sheet-handle {
+      width: 38px; height: 4px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); margin: 0 auto 12px auto;
+    }
+    .sheet-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    }
+    .sheet-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.015em; }
+
+    /* Toast */
     .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
+      position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%;
       transform: translateX(-50%);
-      background: rgba(12, 27, 22, 0.96);
-      border: 1px solid #fde047;
-      color: #ffffff;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
-      z-index: 999;
-      display: none;
-      animation: toastBounce 0.35s var(--spring) both;
+      background: rgba(15, 24, 32, 0.96);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #f8fafc; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      z-index: 1200; display: none; white-space: nowrap; max-width: calc(100vw - 28px);
+      overflow: hidden; text-overflow: ellipsis;
+      animation: toastIn 0.26s var(--spring) both;
     }
 
-    /* Titkos romantikus mód */
+    /* Secret Love Mode */
     .love-card {
-      background: linear-gradient(145deg, rgba(82, 14, 38, 0.94), rgba(16, 40, 32, 0.94));
-      border: 1px solid rgba(253, 224, 71, 0.55);
-      border-radius: 26px;
-      padding: 26px 20px;
-      margin: 12px auto 16px auto;
-      text-align: center;
-      box-shadow: 0 16px 45px rgba(225, 29, 72, 0.38);
-      animation: popIn 0.45s var(--spring) both;
+      background: linear-gradient(145deg, rgba(82, 14, 38, 0.95), rgba(14, 36, 30, 0.95));
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 28px; padding: 28px 20px; margin: 16px 0;
+      text-align: center; box-shadow: 0 20px 50px rgba(225, 29, 72, 0.34);
+      animation: popIn 0.4s var(--spring) both;
     }
-    .love-hearts { font-size: 1.7rem; letter-spacing: 8px; margin-bottom: 10px; animation: treeSway 2.6s ease-in-out infinite; }
     .love-title {
       font-size: 1.55rem; font-weight: 800;
       background: linear-gradient(90deg, #fbcfe8, #fde68a, #a7f3d0);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 14px;
+      margin: 10px 0 14px 0;
     }
-    .love-body { font-size: 0.98rem; line-height: 1.65; color: #ffe4e6; margin-bottom: 16px; }
+    .love-body { font-size: 0.96rem; line-height: 1.65; color: #ffe4e6; margin-bottom: 16px; }
     .love-sign { font-size: 0.92rem; font-weight: 700; color: #fde68a; }
-    .music-btn {
-      background: linear-gradient(135deg, rgba(225, 29, 72, 0.90), rgba(180, 83, 9, 0.85));
-      border: 1px solid rgba(253, 224, 71, 0.70);
-      color: #fff1f2; font-size: 0.88rem; font-weight: 700;
-      padding: 11px 20px; border-radius: 999px; cursor: pointer; margin-bottom: 14px;
-      transition: transform 0.2s var(--spring);
+
+    /* Loading Skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%; border-radius: 18px;
+      animation: skel 1.4s ease-in-out infinite;
     }
-    .music-btn:active { transform: scale(0.94); }
-    .loader { text-align: center; padding: 36px 20px; color: #cbd5e1; font-size: 0.9rem; animation: fadeSlideUp 0.4s ease both; }
+    @keyframes skel {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
-      .snow-layer, .snowflake { display: none; }
-      .tree-btn, .app-header, .love-hearts { animation: none; }
-    }
-
-    /* Letisztult (egész éves) téma */
-    body.theme-clean {
-      --glass-bg: rgba(13, 22, 26, 0.88);
-      --glass-border: rgba(148, 163, 184, 0.22);
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.12) 0%, transparent 46%),
-        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.10) 0%, transparent 50%),
-        linear-gradient(165deg, #060b0f 0%, #0b161b 52%, #091318 100%);
-    }
-    body.theme-clean .snow-layer { display: none; }
-    body.theme-clean .app-header {
-      background: linear-gradient(135deg, rgba(13, 26, 30, 0.94), rgba(11, 20, 27, 0.94));
-      border-color: rgba(52, 211, 153, 0.28);
-      animation: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
-    }
-    body.theme-clean .app-header::before {
-      background: linear-gradient(90deg, #10b981, #38bdf8, #10b981);
-      opacity: 0.78;
-    }
-    body.theme-clean .tree-btn {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(52, 211, 153, 0.35);
-      animation: none;
-    }
-    body.theme-clean .nav-item.active,
-    body.theme-clean .seg-btn.active,
-    body.theme-clean .cat-chip.active,
-    body.theme-clean .pill-btn.active,
-    body.theme-clean .btn-primary,
-    body.theme-clean .del-btn.confirm {
-      background: linear-gradient(135deg, #059669, #0284c7);
-      border-color: rgba(110, 231, 183, 0.65);
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.24);
-    }
-    body.theme-clean .top-nav-bar,
-    body.theme-clean .sync-panel,
-    body.theme-clean .seg-group,
-    body.theme-clean .pill-btn,
-    body.theme-clean input,
-    body.theme-clean select {
-      border-color: rgba(148, 163, 184, 0.24);
-    }
-    body.theme-clean .sec-title,
-    body.theme-clean .glass-header {
-      color: #6ee7b7;
-    }
-    body.theme-clean .cat-bar-fill,
-    body.theme-clean .prog-fill {
-      background: linear-gradient(90deg, #059669, #38bdf8);
-    }
-    body.theme-clean .cat-pct {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(52, 211, 153, 0.36);
-      color: #a7f3d0;
-    }
-    body.theme-clean .kpi-hero-box {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
-      border-color: rgba(52, 211, 153, 0.28);
-    }
-    body.theme-clean .toast {
-      border-color: #34d399;
-    }
-
-    /* Fejléc ikon gombok */
-    .header-actions { display: flex; align-items: center; gap: 6px; }
-    .icon-btn {
-      width: 36px; height: 36px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
-      font-size: 1rem;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      transition: transform 0.2s var(--spring), background 0.2s ease;
-    }
-    .icon-btn:active { transform: scale(0.92); }
-
-    /* Másodlagos gombok */
-    .btn-secondary {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
-      min-height: 44px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #e2e8f0;
-      cursor: pointer;
-      margin-top: 6px;
-      transition: transform 0.2s var(--spring), background 0.2s ease;
-    }
-    .btn-secondary:active { transform: scale(0.97); }
-    .btn-sm {
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid rgba(52, 211, 153, 0.42);
-      border-radius: 10px;
-      padding: 6px 10px;
-      color: #6ee7b7;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.2s var(--spring);
-    }
-    .btn-sm:active { transform: scale(0.94); }
-    .btn-sm:disabled { opacity: 0.55; }
-
-    /* Napló szerkesztés gomb + összegző */
-    .tx-actions { display: flex; flex-direction: column; gap: 4px; }
-    .tx-actions .del-btn { flex: 1; min-height: 30px; font-size: 0.86rem; }
-    .tx-settled { opacity: 0.58; border-left-color: #64748b; }
-    .naplo-summary {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 13px;
-      padding: 8px 11px;
-      font-size: 0.76rem; color: #cbd5e1;
-      margin-bottom: 10px;
-    }
-    .sync-hint {
-      font-size: 0.69rem; color: #94a3b8; text-align: center; margin: -2px 0 8px 0;
-    }
-
-    /* Modális szerkesztő ablak */
-    .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(3, 8, 10, 0.76);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 900;
-      display: flex; align-items: center; justify-content: center;
-      padding: 16px;
-      animation: fadeSlideUp 0.2s ease both;
-    }
-    .modal-card {
-      width: 100%; max-width: 480px;
-      max-height: 90vh; overflow-y: auto;
-      background: rgba(11, 22, 26, 0.98);
-      border: 1px solid rgba(110, 231, 183, 0.38);
-      border-radius: 22px;
-      padding: 18px 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      animation: popIn 0.28s var(--spring) both;
-    }
-    .modal-title {
-      font-size: 1rem; font-weight: 800; color: #f8fafc;
-      margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center;
+      .snow-layer, .snowflake { display: none !important; }
+      * { animation-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body>
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
-  <div class="container" id="appRoot">
-    <div class="loader">🎄 Adatok betöltése a felhőből...</div>
+  <div class="app" id="appRoot">
+    <div style="padding-top:10px;">
+      <div class="skeleton" style="height:48px; margin-bottom:14px;"></div>
+      <div class="skeleton" style="height:210px; margin-bottom:14px;"></div>
+      <div class="skeleton" style="height:74px; margin-bottom:14px;"></div>
+      <div class="skeleton" style="height:160px;"></div>
+    </div>
   </div>
+  <div id="sheetRoot"></div>
+  <div id="dockRoot"></div>
   <div id="toast" class="toast"></div>
 
   <script>
@@ -795,16 +742,21 @@
     const CACHE_KEY = "kp_rows_cache_v1";
     const THEME_KEY = "kp_theme";
     const TOKEN_KEY = "kp_api_token";
+    const PRIVACY_KEY = "kp_privacy";
+    const SOUND_KEY = "kp_sound";
 
     const HONAP_NEVEK = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
+    const HONAP_ROVID = ["jan", "feb", "már", "ápr", "máj", "jún", "júl", "aug", "sze", "okt", "nov", "dec"];
     const KIZART_KATEGORIAK = [
       "Tartozás", "Tartozás: Rendezve", "Hitel: Keret", "Hitel: Törlesztés",
       "Albérlet: Beállítás", "Albérlet: Óraállás", "Albérlet: Csak napló", "Egyenleg: Korrekció"
     ];
 
+    const CHART_COLORS = ["#10b981", "#38bdf8", "#fbbf24", "#fb7185", "#a78bfa", "#f97316", "#2dd4bf", "#94a3b8"];
+
     const KIADAS_OPCIOK = [
       ["Élelmiszer & Háztartás", "🛒 Élelmiszer"],
-      ["Étterem & Randi", "🍽️ Randi/Étel"],
+      ["Étterem & Randi", "🍽️ Randi"],
       ["Üzemanyag & Autó", "⛽ Autó"],
       ["Lakhatás & Rezsi", "🏠 Lakhatás"],
       ["Gyógyszertár", "💊 Patika"],
@@ -823,11 +775,50 @@
       ["Egyéb bevétel", "✨ Egyéb"]
     ];
 
+    const KAT_IKON = {
+      "Élelmiszer & Háztartás": "🛒",
+      "Étterem & Randi": "🍽️",
+      "Üzemanyag & Autó": "⛽",
+      "Lakhatás & Rezsi": "🏠",
+      "Gyógyszertár": "💊",
+      "Dohánybolt": "🚬",
+      "Előfizetés": "📱",
+      "Ajándékozás": "🎁",
+      "Tech & Vásárlás": "💻",
+      "Tartozás": "💸",
+      "Tartozás: Rendezve": "✅",
+      "Egyéb": "📦",
+      "Egyenleg: Korrekció": "⚖️",
+      "Hitel: Keret": "🏦",
+      "Hitel: Törlesztés": "💳",
+      "Albérlet: Beállítás": "⚙️",
+      "Albérlet: Óraállás": "⚡",
+      "Albérlet: Csak napló": "📝"
+    };
+
+    const ICONS = {
+      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>`,
+      chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>`,
+      plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
+      wallet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M16 12h.01"/><path d="M3 9h18"/></svg>`,
+      list: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>`,
+      eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      eyeOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></svg>`,
+      settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`,
+      search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+      refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
+      close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
+    };
+
     let state = {
       rows: [],
-      aktivOldal: "uj",
+      page: "home", // home | stat | otthon | lista
       titkosMod: false,
-      syncOpen: false,
+      activeSheet: null, // null | add | edit | sync | settings | newLoan
+      editTx: null,
+      confirmDeleteRow: null,
+
+      // Add form
       ujTipus: "kiadas",
       ujKiKat: "Élelmiszer & Háztartás",
       ujBevKat: "Közös kasszába befizetés",
@@ -838,44 +829,262 @@
       ujMegnev: "",
       ujOsszeg: "",
       ujDatum: "",
+
+      // Stat
       statIdoszak: null,
-      statAlNezet: "kiadas",
-      albAlNezet: "befizetes",
+      statSub: "kiadas", // kiadas | bevetel | tartozas
+
+      // Otthon
+      otthonTab: "alb", // alb | ora | hitel | beall
       albKi: "Zsolt",
       albMegj: "",
       albOsszeg: null,
       albDatum: "",
       albKasszabol: true,
+      albNaploLimit: 20,
+
+      // Ledger
       naploSzuro: "Összes",
       naploKereso: "",
       naploLimit: 35,
-      albNaploLimit: 20,
-      torlesSor: null,
-      editTx: null,
-      ujHitelOpen: false,
-      settingsOpen: false,
-      theme: localStorage.getItem(THEME_KEY) || "clean",
+
+      // Prefs
+      theme: localStorage.getItem(THEME_KEY) || "obsidian",
       apiToken: localStorage.getItem(TOKEN_KEY) || "",
+      privacyMode: localStorage.getItem(PRIVACY_KEY) === "1",
+      soundOn: localStorage.getItem(SOUND_KEY) !== "0",
       lastSync: null,
-      isOffline: false
+      isOffline: false,
+      isSyncing: false
     };
+
+    let isSaving = false;
+
+    // --- HELPERS ---
+    function escAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+    const escHtml = escAttr;
+
+    function fmtNum(val) {
+      return Math.round(Number(val) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+    function fmtFt(val, signed = false) {
+      if (state.privacyMode) return "••• ••• Ft";
+      const n = Math.round(Number(val) || 0);
+      const pre = signed ? (n > 0 ? "+" : n < 0 ? "−" : "") : (n < 0 ? "−" : "");
+      return `${pre}${fmtNum(Math.abs(n))} Ft`;
+    }
+    function fmtCompact(val) {
+      if (state.privacyMode) return "•••";
+      const n = Math.round(Number(val) || 0);
+      if (Math.abs(n) >= 1000000) return `${(n / 1000000).toFixed(1).replace(".", ",")}M`;
+      if (Math.abs(n) >= 1000) return `${Math.round(n / 1000)}k`;
+      return `${n}`;
+    }
+
+    function parsePositiveAmount(val) {
+      const raw = String(val ?? "").trim().replace(/\s+/g, "");
+      if (raw === "") return null;
+      const num = Number(raw);
+      return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function normDate(d) {
+      return String(d || "").trim().replace(/[.\/\s]+/g, "-").replace(/-+$/, "").slice(0, 10);
+    }
+    function honapCimke(ym) {
+      if (!ym || ym.length < 7) return ym || "";
+      const [ev, ho] = ym.split("-");
+      const idx = parseInt(ho, 10) - 1;
+      return (ev && HONAP_NEVEK[idx]) ? `${ev}. ${HONAP_NEVEK[idx]}` : ym;
+    }
+    function friendlyDate(iso) {
+      const t = todayStr();
+      if (iso === t) return "Ma";
+      const yd = new Date();
+      yd.setDate(yd.getDate() - 1);
+      const yStr = `${yd.getFullYear()}-${String(yd.getMonth() + 1).padStart(2, "0")}-${String(yd.getDate()).padStart(2, "0")}`;
+      if (iso === yStr) return "Tegnap";
+      const parts = String(iso || "").split("-");
+      if (parts.length === 3 && HONAP_NEVEK[parseInt(parts[1], 10) - 1]) {
+        return `${parts[0]}. ${HONAP_NEVEK[parseInt(parts[1], 10) - 1]} ${parseInt(parts[2], 10)}.`;
+      }
+      return iso || "Ismeretlen dátum";
+    }
+    function katIcon(kat) {
+      if (!kat) return "📦";
+      if (kat.startsWith("Bevétel:")) return "💰";
+      return KAT_IKON[kat] || "📦";
+    }
+    function formatSyncTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "none";
+      void t.offsetWidth;
+      t.style.display = "block";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
 
     function applyTheme() {
       const isFestive = state.theme === "festive";
-      document.body.classList.toggle("theme-clean", !isFestive);
+      document.body.classList.toggle("theme-festive", isFestive);
       document.title = isFestive ? "Közös Pénzügyek 🎄" : "Közös Pénzügyek";
     }
-
     function toggleTheme() {
       playClick();
-      syncUjInputs();
-      syncAlbBefizInputs();
-      state.theme = state.theme === "festive" ? "clean" : "festive";
+      state.theme = state.theme === "festive" ? "obsidian" : "festive";
       try { localStorage.setItem(THEME_KEY, state.theme); } catch (e) {}
       applyTheme();
       render();
     }
+    function togglePrivacy() {
+      playClick();
+      state.privacyMode = !state.privacyMode;
+      try { localStorage.setItem(PRIVACY_KEY, state.privacyMode ? "1" : "0"); } catch (e) {}
+      render();
+    }
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      try { localStorage.setItem(SOUND_KEY, state.soundOn ? "1" : "0"); } catch (e) {}
+      if (state.soundOn) playClick();
+      renderSheet();
+    }
 
+    // --- HÓESÉS ---
+    function initSnow() {
+      const layer = document.getElementById("snowLayer");
+      if (!layer) return;
+      const glyphs = ["❄", "❅", "•", "·"];
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement("span");
+        s.className = "snowflake";
+        s.textContent = glyphs[i % glyphs.length];
+        s.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+        s.style.fontSize = `${(8 + Math.random() * 8).toFixed(1)}px`;
+        s.style.opacity = (0.25 + Math.random() * 0.45).toFixed(2);
+        s.style.animationDuration = `${(11 + Math.random() * 14).toFixed(1)}s`;
+        s.style.animationDelay = `${(-Math.random() * 20).toFixed(1)}s`;
+        s.style.setProperty("--drift", `${(Math.random() * 42 - 21).toFixed(0)}px`);
+        frag.appendChild(s);
+      }
+      layer.appendChild(frag);
+    }
+
+    // --- AUDIO ---
+    let audioCtx = null;
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function playClick() {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(760, now);
+        o.frequency.exponentialRampToValueAtTime(520, now + 0.032);
+        g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.042);
+      } catch (e) {}
+    }
+    function hangeffekt(tipus = "siker") {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const p = (f, s, d, y = "sine", v = 0.14) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = y; o.frequency.setValueAtTime(f, s);
+          g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(0.001, s + d);
+          o.connect(g); g.connect(ctx.destination); o.start(s); o.stop(s + d);
+        };
+        if (tipus === "siker") { p(440, now, 0.25); p(554.37, now + 0.07, 0.28); p(659.25, now + 0.14, 0.40); }
+        else if (tipus === "torles") { p(293.66, now, 0.24); p(220, now + 0.11, 0.34); }
+        else if (tipus === "hiba") { p(196, now, 0.14, "triangle"); p(175, now + 0.15, 0.18, "triangle"); }
+      } catch (e) {}
+    }
+
+    // Romantikus zene
+    let musicPlaying = false, musicTimer = null;
+    const MELODY = [
+      [349.23, 0.0, 1.4], [440.00, 0.45, 1.3], [523.25, 0.90, 1.4], [659.25, 1.35, 1.8],
+      [587.33, 2.2, 0.9], [523.25, 2.7, 1.5], [329.63, 3.6, 1.4], [392.00, 4.05, 1.3],
+      [523.25, 4.50, 1.4], [587.33, 4.95, 1.8], [523.25, 5.8, 0.9], [440.00, 6.3, 1.5],
+      [293.66, 7.2, 1.4], [349.23, 7.65, 1.3], [440.00, 8.10, 1.4], [523.25, 8.55, 1.8],
+      [493.88, 9.4, 0.9], [440.00, 9.9, 1.5], [233.08, 10.8, 1.4], [349.23, 11.25, 1.3],
+      [440.00, 11.70, 1.4], [523.25, 12.15, 2.0], [440.00, 13.1, 1.6]
+    ];
+    function stopMusic() {
+      musicPlaying = false; clearTimeout(musicTimer);
+      const b = document.getElementById("loveMusicBtn");
+      if (b) b.textContent = "🎵 Romantikus zene indítása";
+    }
+    function toggleMusic() {
+      if (musicPlaying) { stopMusic(); return; }
+      const ctx = getAudioCtx(); if (!ctx) return;
+      musicPlaying = true;
+      const b = document.getElementById("loveMusicBtn");
+      if (b) b.textContent = "⏸️ Zene szüneteltetése (szól 💕)";
+      const loop = () => {
+        if (!musicPlaying) return;
+        MELODY.forEach(([freq, off, dur]) => {
+          const now = ctx.currentTime + off;
+          const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), sg = ctx.createGain();
+          o1.type = "sine"; o2.type = "triangle";
+          o1.frequency.setValueAtTime(freq, now); o2.frequency.setValueAtTime(freq * 2, now);
+          sg.gain.setValueAtTime(0.032, now);
+          g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.13, now + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.6);
+          o1.connect(g); o2.connect(sg); sg.connect(g); g.connect(ctx.destination);
+          o1.start(now); o2.start(now); o1.stop(now + dur + 0.7); o2.stop(now + dur + 0.7);
+        });
+        musicTimer = setTimeout(loop, 14600);
+      };
+      loop();
+    }
+    document.addEventListener("visibilitychange", () => { if (document.hidden && musicPlaying) stopMusic(); });
+
+    // 5x koppintás titkos mód
+    let brandTaps = 0, brandTimer = null;
+    function tapBrand() {
+      playClick();
+      brandTaps++;
+      clearTimeout(brandTimer);
+      brandTimer = setTimeout(() => { brandTaps = 0; }, 2200);
+      if (brandTaps >= 5) {
+        brandTaps = 0;
+        state.titkosMod = true;
+        hangeffekt("siker");
+        render();
+      }
+    }
+
+    // --- CACHE & API ---
     function loadCache() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
@@ -889,7 +1098,6 @@
       } catch (e) {}
       return false;
     }
-
     function saveCache(rows) {
       try {
         const updatedAt = new Date().toISOString();
@@ -897,252 +1105,38 @@
         state.lastSync = updatedAt;
       } catch (e) {}
     }
-
+    function clearCache() {
+      try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+      state.lastSync = null;
+      showToast("Helyi cache törölve, újratöltés...");
+      loadData();
+    }
     function getApiUrl(isGet = false) {
       if (isGet && state.apiToken) {
         return `${API_URL}${API_URL.includes("?") ? "&" : "?"}token=${encodeURIComponent(state.apiToken)}`;
       }
       return API_URL;
     }
-
-    function parsePositiveAmount(val) {
-      const raw = String(val ?? "").trim();
-      if (raw === "") return null;
-      const num = Number(raw);
-      return Number.isFinite(num) && num > 0 ? num : null;
+    function buildPostBody(payload) {
+      return JSON.stringify(state.apiToken ? { ...payload, token: state.apiToken } : payload);
     }
-
-    function formatSyncTime(iso) {
-      if (!iso) return "";
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return "";
-      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    }
-
-    // --- FINOM HÓESÉS GENERÁLÁSA ---
-    function initSnow() {
-      const layer = document.getElementById("snowLayer");
-      if (!layer) return;
-      const glyphs = ["❄", "❅", "•", "·", "•"];
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i < 18; i++) {
-        const s = document.createElement("span");
-        s.className = "snowflake";
-        s.textContent = glyphs[i % glyphs.length];
-        const size = (i % 3 === 0 ? 11 + Math.random() * 6 : 7 + Math.random() * 7).toFixed(1);
-        const left = (Math.random() * 100).toFixed(1);
-        const dur = (11 + Math.random() * 14).toFixed(1);
-        const delay = (-Math.random() * 20).toFixed(1);
-        const drift = (Math.random() * 44 - 22).toFixed(0);
-        s.style.left = `${left}%`;
-        s.style.fontSize = `${size}px`;
-        s.style.opacity = (0.28 + Math.random() * 0.45).toFixed(2);
-        s.style.animationDuration = `${dur}s`;
-        s.style.animationDelay = `${delay}s`;
-        s.style.setProperty("--drift", `${drift}px`);
-        frag.appendChild(s);
-      }
-      layer.appendChild(frag);
-    }
-
-    // --- HANGEFFEKTEK (WEB AUDIO API) ---
-    let audioCtx = null;
-    function getAudioCtx() {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      return audioCtx;
-    }
-
-    function playClick() {
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(740, now);
-        osc.frequency.exponentialRampToValueAtTime(510, now + 0.036);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.045);
-      } catch (e) {}
-    }
-
-    function hangeffekt(tipus = "siker") {
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const p = (f, s, d, y = "sine", v = 0.18) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = y; o.frequency.setValueAtTime(f, s);
-          g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(0.001, s + d);
-          o.connect(g); g.connect(ctx.destination); o.start(s); o.stop(s + d);
-        };
-        if (tipus === "siker") {
-          p(349.23, now, 0.45); p(440.00, now + 0.09, 0.45); p(523.25, now + 0.18, 0.50); p(659.25, now + 0.27, 0.65);
-        } else if (tipus === "torles") {
-          p(293.66, now, 0.28); p(220.00, now + 0.13, 0.42);
-        } else if (tipus === "frissites") {
-          p(659.25, now, 0.12); p(987.77, now + 0.08, 0.22);
-        } else if (tipus === "hiba") {
-          p(196.00, now, 0.15, "triangle"); p(196.00, now + 0.17, 0.20, "triangle");
-        }
-      } catch (e) {}
-    }
-
-    // Romantikus zene
-    let musicPlaying = false, musicTimer = null;
-    const MELODY = [
-      [349.23, 0.0, 1.4], [440.00, 0.45, 1.3], [523.25, 0.90, 1.4], [659.25, 1.35, 1.8],
-      [587.33, 2.2, 0.9], [523.25, 2.7, 1.5],
-      [329.63, 3.6, 1.4], [392.00, 4.05, 1.3], [523.25, 4.50, 1.4], [587.33, 4.95, 1.8],
-      [523.25, 5.8, 0.9], [440.00, 6.3, 1.5],
-      [293.66, 7.2, 1.4], [349.23, 7.65, 1.3], [440.00, 8.10, 1.4], [523.25, 8.55, 1.8],
-      [493.88, 9.4, 0.9], [440.00, 9.9, 1.5],
-      [233.08, 10.8, 1.4], [349.23, 11.25, 1.3], [440.00, 11.70, 1.4], [523.25, 12.15, 2.0],
-      [440.00, 13.1, 1.6]
-    ];
-    function stopMusic() {
-      musicPlaying = false;
-      clearTimeout(musicTimer);
-      const btn = document.getElementById("loveMusicBtn");
-      if (btn) btn.textContent = "🎵 Romantikus zene indítása";
-    }
-
-    function toggleMusic() {
-      const btn = document.getElementById("loveMusicBtn");
-      if (musicPlaying) {
-        stopMusic();
-        return;
-      }
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      musicPlaying = true;
-      if (btn) btn.textContent = "⏸️ Zene szüneteltetése (szól a dallam 💕)";
-      const loop = () => {
-        if (!musicPlaying) return;
-        MELODY.forEach(([freq, off, dur]) => {
-          const now = ctx.currentTime + off;
-          const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), sg = ctx.createGain();
-          o1.type = "sine"; o2.type = "triangle";
-          o1.frequency.setValueAtTime(freq, now); o2.frequency.setValueAtTime(freq * 2, now);
-          sg.gain.setValueAtTime(0.035, now);
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.14, now + 0.06);
-          g.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.6);
-          o1.connect(g); o2.connect(sg); sg.connect(g); g.connect(ctx.destination);
-          o1.start(now); o2.start(now); o1.stop(now + dur + 0.7); o2.stop(now + dur + 0.7);
-        });
-        musicTimer = setTimeout(loop, 14600);
-      };
-      loop();
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && musicPlaying) stopMusic();
-    });
-
-    // --- SEGÉDFÜGGVÉNYEK ---
-    function fmtFt(val) {
-      return Math.round(Number(val) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    }
-
-    function escAttr(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function escHtml(str) {
-      return escAttr(str);
-    }
-
-    let isSaving = false;
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "none";
-      void t.offsetWidth;
-      t.style.display = "block";
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => { t.style.display = "none"; }, 2800);
-    }
-
-    function todayStr() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-
-    function normDate(d) {
-      return String(d || "").trim().replace(/[.\/\s]+/g, "-").replace(/-+$/, "").slice(0, 10);
-    }
-
-    function honapCimke(ym) {
-      const [ev, ho] = ym.split("-");
-      const idx = parseInt(ho, 10) - 1;
-      return (ev && HONAP_NEVEK[idx]) ? `${ev}. ${HONAP_NEVEK[idx]}` : ym;
-    }
-
-    // Űrlapértékek biztonsági mentése újrarajzolás előtt
-    function syncUjInputs() {
-      const megnev = document.getElementById("inpMegnev");
-      const osszeg = document.getElementById("inpOsszeg");
-      const datum = document.getElementById("inpDatum");
-      const ki = document.getElementById("inpKi");
-      const kiT = document.getElementById("inpKiTart");
-      const kinekT = document.getElementById("inpKinekTart");
-      if (megnev) state.ujMegnev = megnev.value;
-      if (osszeg) state.ujOsszeg = osszeg.value;
-      if (datum) state.ujDatum = datum.value;
-      if (ki) state.ujBevKi = ki.value;
-      if (kiT) state.ujKiTart = kiT.value;
-      if (kinekT) state.ujKinekTart = kinekT.value;
-    }
-
-    function syncAlbBefizInputs() {
-      const megj = document.getElementById("albMegj");
-      const osszeg = document.getElementById("albOsszeg");
-      const datum = document.getElementById("albDatum");
-      const kasszabol = document.getElementById("albKasszabol");
-      if (megj) state.albMegj = megj.value;
-      if (osszeg) state.albOsszeg = osszeg.value;
-      if (datum) state.albDatum = datum.value;
-      if (kasszabol) state.albKasszabol = kasszabol.checked;
-    }
-
-    // 5x koppintás titkos módhoz
-    let treeTaps = 0, treeTimer = null;
-    function tapTree() {
-      playClick();
-      treeTaps++;
-      clearTimeout(treeTimer);
-      treeTimer = setTimeout(() => { treeTaps = 0; }, 2200);
-      if (treeTaps >= 5) {
-        treeTaps = 0;
-        syncUjInputs();
-        syncAlbBefizInputs();
-        state.titkosMod = true;
-        hangeffekt("siker");
-        render();
+    async function checkApiResponse(res) {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      if (!text) return;
+      let data = null;
+      try { data = JSON.parse(text); } catch (e) { return; }
+      if (data && typeof data === "object" && data.status && data.status !== "ok") {
+        throw new Error(data.message || data.error || "Szerverhiba");
       }
     }
 
-    // --- API HÍVÁSOK ---
     async function loadData(silent = false) {
+      state.isSyncing = true;
+      if (!silent && state.rows.length > 0) updateSyncDot();
       try {
         const res = await fetch(getApiUrl(true));
-        if (!res.ok) throw new Error(`HTTP hiba: ${res.status}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.status !== "ok" || !data.rows) throw new Error(data.message || data.error || "Hibás válasz");
         state.rows = data.rows.slice(1).map((r, i) => ({
@@ -1155,192 +1149,106 @@
         }));
         state.isOffline = false;
         saveCache(state.rows);
-        if (!silent) render();
       } catch (err) {
         state.isOffline = true;
-        if (state.rows.length > 0) {
-          if (!silent) render();
-          showToast("Offline mód: helyi mentés látszik ⚠️");
-        } else {
-          document.getElementById("appRoot").innerHTML = `<div class="glass-card"><b>Csatlakozási hiba:</b> ${escHtml(err.message)}<br><br><button class="btn-primary" onclick="loadData()">Újrapróbálás</button><button class="btn-secondary" onclick="state.settingsOpen=true; render();">⚙️ Beállítások / Token</button></div>`;
+        if (state.rows.length === 0) {
+          state.isSyncing = false;
+          document.getElementById("appRoot").innerHTML = `
+            <div class="card" style="margin-top:24px; text-align:center;">
+              <div style="font-size:2rem; margin-bottom:8px;">⚠️</div>
+              <div style="font-weight:700; margin-bottom:6px;">Nem sikerült csatlakozni</div>
+              <div style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">${escHtml(err.message)}</div>
+              <button class="btn-primary" onclick="loadData()">Újrapróbálás</button>
+              <button class="btn-secondary" onclick="openSheet('settings')">⚙️ Beállítások / API Token</button>
+            </div>`;
+          renderDock();
+          renderSheet();
+          return;
         }
+        showToast("Offline mód: helyi adatok látszanak ⚠️");
+      } finally {
+        state.isSyncing = false;
+        if (!silent) render();
       }
     }
 
-    async function checkApiResponse(res) {
-      if (!res.ok) {
-        throw new Error(`HTTP hiba: ${res.status}`);
-      }
-      const text = await res.text();
-      if (!text) return;
-      let data = null;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        return;
-      }
-      if (data && typeof data === "object" && data.status && data.status !== "ok") {
-        throw new Error(data.message || data.error || "Szerverhiba");
-      }
-    }
-
-    function buildPostBody(payload) {
-      const body = state.apiToken ? { ...payload, token: state.apiToken } : payload;
-      return JSON.stringify(body);
+    function updateSyncDot() {
+      const dot = document.getElementById("syncDot");
+      if (!dot) return;
+      dot.className = "sync-dot" + (state.isSyncing ? " syncing" : state.isOffline ? " offline" : "");
     }
 
     async function appendRow(rowArr, toastMsg, onSuccess = null, btnEl = null) {
       if (isSaving) return false;
       isSaving = true;
-      const origText = btnEl ? btnEl.textContent : "";
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = "Mentés...";
-      }
+      const orig = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Mentés..."; }
       try {
-        const res = await fetch(getApiUrl(false), {
-          method: "POST",
-          body: buildPostBody({ action: "append", row: rowArr })
-        });
+        const res = await fetch(getApiUrl(false), { method: "POST", body: buildPostBody({ action: "append", row: rowArr }) });
         await checkApiResponse(res);
         if (onSuccess) onSuccess();
-        hangeffekt("siker");
-        showToast(toastMsg);
+        hangeffekt("siker"); showToast(toastMsg);
         await loadData();
         return true;
       } catch (e) {
-        hangeffekt("hiba");
-        showToast(`Mentési hiba! ❌${e.message ? " (" + e.message + ")" : ""}`);
+        hangeffekt("hiba"); showToast(`Mentési hiba (${e.message || "ismeretlen"})`);
         return false;
       } finally {
         isSaving = false;
-        if (btnEl && document.body.contains(btnEl)) {
-          btnEl.disabled = false;
-          btnEl.textContent = origText;
-        }
+        if (btnEl && document.body.contains(btnEl)) { btnEl.disabled = false; btnEl.textContent = orig; }
       }
     }
 
     async function deleteRow(sheetRow, btnEl = null) {
       if (isSaving) return false;
       isSaving = true;
-      if (btnEl) btnEl.disabled = true;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Törlés..."; }
       try {
-        const res = await fetch(getApiUrl(false), {
-          method: "POST",
-          body: buildPostBody({ action: "delete", rowIndex: sheetRow })
-        });
+        const res = await fetch(getApiUrl(false), { method: "POST", body: buildPostBody({ action: "delete", rowIndex: sheetRow }) });
         await checkApiResponse(res);
-        state.torlesSor = null;
-        hangeffekt("torles");
-        showToast("Törölve! 🗑️");
+        state.confirmDeleteRow = null;
+        state.activeSheet = null;
+        state.editTx = null;
+        hangeffekt("torles"); showToast("Törölve 🗑️");
         await loadData();
         return true;
       } catch (e) {
-        hangeffekt("hiba");
-        showToast(`Törlési hiba! ❌${e.message ? " (" + e.message + ")" : ""}`);
+        hangeffekt("hiba"); showToast(`Törlési hiba (${e.message || "ismeretlen"})`);
         return false;
       } finally {
         isSaving = false;
-        if (btnEl && document.body.contains(btnEl)) {
-          btnEl.disabled = false;
-        }
+        if (btnEl && document.body.contains(btnEl)) { btnEl.disabled = false; btnEl.textContent = "🗑️ Törlés"; }
       }
     }
 
-    // Biztonságos sor-csere (append -> delete), hogy hiba esetén ne vesszen el adat
     async function replaceRow(oldSheetRow, newRowArr, toastMsg, btnEl = null) {
       if (isSaving) return false;
       isSaving = true;
-      const origText = btnEl ? btnEl.textContent : "";
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = "Mentés...";
-      }
+      const orig = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Mentés..."; }
       let appended = false;
       try {
-        const r1 = await fetch(getApiUrl(false), {
-          method: "POST",
-          body: buildPostBody({ action: "append", row: newRowArr })
-        });
+        const r1 = await fetch(getApiUrl(false), { method: "POST", body: buildPostBody({ action: "append", row: newRowArr }) });
         await checkApiResponse(r1);
         appended = true;
-
-        const r2 = await fetch(getApiUrl(false), {
-          method: "POST",
-          body: buildPostBody({ action: "delete", rowIndex: oldSheetRow })
-        });
+        const r2 = await fetch(getApiUrl(false), { method: "POST", body: buildPostBody({ action: "delete", rowIndex: oldSheetRow }) });
         await checkApiResponse(r2);
-
-        state.editTx = null;
-        hangeffekt("siker");
-        showToast(toastMsg);
+        state.editTx = null; state.activeSheet = null; state.confirmDeleteRow = null;
+        hangeffekt("siker"); showToast(toastMsg);
         await loadData();
         return true;
       } catch (e) {
         hangeffekt("hiba");
-        if (appended) {
-          showToast("Az új sor mentve, de a régi törlése nem sikerült! ⚠️");
-          await loadData();
-        } else {
-          showToast(`Módosítási hiba! ❌${e.message ? " (" + e.message + ")" : ""}`);
-        }
+        showToast(appended ? "Új sor mentve, de a régi törlése hibázott ⚠️" : `Módosítási hiba (${e.message || "ismeretlen"})`);
+        if (appended) await loadData();
         return false;
       } finally {
         isSaving = false;
-        if (btnEl && document.body.contains(btnEl)) {
-          btnEl.disabled = false;
-          btnEl.textContent = origText;
-        }
+        if (btnEl && document.body.contains(btnEl)) { btnEl.disabled = false; btnEl.textContent = orig; }
       }
     }
 
-    function openEditTx(sheetRow) {
-      const tx = state.rows.find(r => r.sheetRow === sheetRow);
-      if (!tx) return;
-      playClick();
-      state.editTx = { ...tx };
-      render();
-    }
-
-    async function submitEditTx(btnEl = null) {
-      if (!state.editTx) return;
-      const datum = document.getElementById("editDatum").value || todayStr();
-      const ki = document.getElementById("editKi").value.trim();
-      const kat = document.getElementById("editKat").value.trim();
-      const megnev = document.getElementById("editMegnev").value.trim();
-      const osszeg = parsePositiveAmount(document.getElementById("editOsszeg").value);
-      const isKorrekcio = kat === "Egyenleg: Korrekció";
-      const korrVal = Number(document.getElementById("editOsszeg").value);
-      const vegsoOsszeg = isKorrekcio ? (Number.isFinite(korrVal) ? korrVal : null) : osszeg;
-
-      if (!megnev || !ki || !kat || vegsoOsszeg === null) {
-        hangeffekt("hiba");
-        showToast("Minden mezőt érvényesen tölts ki! ⚠️");
-        return;
-      }
-      await replaceRow(state.editTx.sheetRow, [datum, ki, kat, megnev, vegsoOsszeg], "Tétel frissítve! ✏️", btnEl);
-    }
-
-    async function settleDebt(sheetRow, btnEl = null) {
-      const tx = state.rows.find(r => r.sheetRow === sheetRow);
-      if (!tx) return;
-      await replaceRow(sheetRow, [todayStr(), tx.ki, "Tartozás: Rendezve", tx.megnev, tx.osszeg], "Tartozás rendezve! ✅", btnEl);
-    }
-
-    function saveApiToken() {
-      const val = document.getElementById("inpApiToken").value.trim();
-      state.apiToken = val;
-      try {
-        if (val) localStorage.setItem(TOKEN_KEY, val);
-        else localStorage.removeItem(TOKEN_KEY);
-      } catch (e) {}
-      state.settingsOpen = false;
-      hangeffekt("siker");
-      showToast(val ? "Token elmentve! 🔐" : "Token törölve!");
-      loadData();
-    }
-
+    // --- CALCULATIONS ---
     function calcBalance() {
       let bev = 0, ki = 0, korr = 0;
       state.rows.forEach(r => {
@@ -1351,423 +1259,514 @@
       return Math.round(bev - ki + korr);
     }
 
-    function switchPage(pageKey) {
-      if (state.aktivOldal === pageKey) return;
+    function getMonthStats(ym) {
+      const szurt = ym === "OSSZES" ? state.rows : state.rows.filter(r => r.datum.startsWith(ym));
+      const bevetelek = szurt.filter(r => r.kat.startsWith("Bevétel:"));
+      const kiadasok = szurt.filter(r => !r.kat.startsWith("Bevétel:") && !KIZART_KATEGORIAK.includes(r.kat));
+      const tartozasok = szurt.filter(r => r.kat === "Tartozás");
+      const rendezett = szurt.filter(r => r.kat === "Tartozás: Rendezve");
+      const osszBev = bevetelek.reduce((s, r) => s + r.osszeg, 0);
+      const osszKi = kiadasok.reduce((s, r) => s + r.osszeg, 0);
+      const zsoltKi = kiadasok.filter(r => r.ki === "Zsolt").reduce((s, r) => s + r.osszeg, 0);
+      const vivienKi = kiadasok.filter(r => r.ki === "Vivien").reduce((s, r) => s + r.osszeg, 0);
+      const katMap = {};
+      kiadasok.forEach(r => {
+        if (!katMap[r.kat]) katMap[r.kat] = { sum: 0, db: 0 };
+        katMap[r.kat].sum += r.osszeg; katMap[r.kat].db++;
+      });
+      const katList = Object.entries(katMap).sort((a, b) => b[1].sum - a[1].sum);
+      return { szurt, bevetelek, kiadasok, tartozasok, rendezett, osszBev, osszKi, netto: osszBev - osszKi, zsoltKi, vivienKi, katList };
+    }
+
+    function getLast6Months() {
+      const res = [];
+      const d = new Date();
+      d.setDate(1);
+      for (let i = 5; i >= 0; i--) {
+        const dt = new Date(d.getFullYear(), d.getMonth() - i, 1);
+        res.push(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`);
+      }
+      return res;
+    }
+
+    // --- SVG VISUALS ---
+    function renderDonutSvg(katList, total) {
+      const size = 132, stroke = 16, r = (size - stroke) / 2, c = 2 * Math.PI * r;
+      if (!katList.length || total <= 0) {
+        return `<div class="donut-wrap">
+          <div class="donut-svg-box">
+            <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+              <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="${stroke}"/>
+            </svg>
+            <div class="donut-center"><div class="donut-center-lbl">Kiadás</div><div class="donut-center-val tabular">0 Ft</div></div>
+          </div>
+          <div style="font-size:0.80rem; color:var(--muted);">Ebben az időszakban még nincs rögzített kiadás.</div>
+        </div>`;
+      }
+      const top = katList.slice(0, 5);
+      const otherSum = katList.slice(5).reduce((s, [, v]) => s + v.sum, 0);
+      const slices = otherSum > 0 ? [...top, ["Egyéb kategóriák", { sum: otherSum }]] : top;
+
+      let offset = 0;
+      const circles = slices.map(([name, v], i) => {
+        const pct = v.sum / total;
+        const len = Math.max(0, pct * c - 2.5);
+        const col = CHART_COLORS[i % CHART_COLORS.length];
+        const seg = `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-dasharray="${len.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})"/>`;
+        offset += pct * c;
+        return seg;
+      }).join("");
+
+      const legend = slices.map(([name, v], i) => {
+        const col = CHART_COLORS[i % CHART_COLORS.length];
+        const pct = (v.sum / total * 100).toFixed(0);
+        return `<div class="legend-item">
+          <div class="legend-left"><span class="legend-dot" style="background:${col};"></span><span class="legend-name">${escHtml(name)}</span></div>
+          <span class="legend-pct tabular">${pct}%</span>
+        </div>`;
+      }).join("");
+
+      return `<div class="donut-wrap">
+        <div class="donut-svg-box">
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+            <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="${stroke}"/>
+            ${circles}
+          </svg>
+          <div class="donut-center">
+            <div class="donut-center-lbl">Összes</div>
+            <div class="donut-center-val tabular">${fmtCompact(total)}</div>
+          </div>
+        </div>
+        <div class="donut-legend">${legend}</div>
+      </div>`;
+    }
+
+    function renderRingSvg(pctVal, color = "#38bdf8") {
+      const size = 76, stroke = 8, r = (size - stroke) / 2, c = 2 * Math.PI * r;
+      const pct = Math.max(0, Math.min(100, Number(pctVal) || 0));
+      const len = (pct / 100) * c;
+      return `<div class="ring-box">
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="${stroke}"/>
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-dasharray="${len.toFixed(1)} ${c.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})"/>
+        </svg>
+        <div class="ring-center tabular">${Math.round(pct)}%</div>
+      </div>`;
+    }
+
+    function renderTrendChart(activeYm) {
+      const months = getLast6Months();
+      const stats = months.map(ym => ({ ym, ...getMonthStats(ym) }));
+      const maxVal = Math.max(1, ...stats.map(s => Math.max(s.osszBev, s.osszKi)));
+      return `<div class="trend-chart">
+        ${stats.map(s => {
+          const ho = parseInt(s.ym.split("-")[1], 10) - 1;
+          const incH = Math.round((s.osszBev / maxVal) * 100);
+          const expH = Math.round((s.osszKi / maxVal) * 100);
+          return `<div class="trend-col ${s.ym === activeYm ? "active" : ""}" onclick="playClick(); state.page='stat'; state.statIdoszak='${s.ym}'; render();">
+            <div class="trend-bars">
+              <div class="trend-bar inc" style="height:${s.osszBev > 0 ? Math.max(6, incH) : 3}%;"></div>
+              <div class="trend-bar exp" style="height:${s.osszKi > 0 ? Math.max(6, expH) : 3}%;"></div>
+            </div>
+            <div class="trend-lbl">${HONAP_ROVID[ho]}</div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }
+
+    // --- NAVIGATION & SHEETS ---
+    function go(page) {
+      if (state.page === page) return;
       playClick();
-      syncUjInputs();
-      syncAlbBefizInputs();
-      state.aktivOldal = pageKey;
-      state.torlesSor = null;
+      state.page = page;
       render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function toggleSync() {
+    function openSheet(name, payload = null) {
       playClick();
-      state.syncOpen = !state.syncOpen;
-      const body = document.getElementById("syncBody");
-      const arrow = document.getElementById("syncArrow");
-      if (body) body.classList.toggle("open", state.syncOpen);
-      if (arrow) arrow.classList.toggle("open", state.syncOpen);
+      state.confirmDeleteRow = null;
+      if (name === "add" && payload) {
+        if (payload.tipus) state.ujTipus = payload.tipus;
+        if (payload.kat) {
+          if (payload.tipus === "bevetel") state.ujBevKat = payload.kat;
+          else state.ujKiKat = payload.kat;
+        }
+      }
+      if (name === "edit") {
+        const tx = state.rows.find(r => r.sheetRow === payload);
+        if (!tx) return;
+        state.editTx = { ...tx };
+      }
+      state.activeSheet = name;
+      renderSheet();
     }
 
-    // --- FŐ RENDER ---
+    function closeSheet() {
+      playClick();
+      state.activeSheet = null;
+      state.editTx = null;
+      state.confirmDeleteRow = null;
+      renderSheet();
+    }
+
+    function syncAddForm() {
+      const m = document.getElementById("inpMegnev");
+      const o = document.getElementById("inpOsszeg");
+      const d = document.getElementById("inpDatum");
+      const k = document.getElementById("inpKi");
+      const kt = document.getElementById("inpKiTart");
+      const kn = document.getElementById("inpKinekTart");
+      if (m) state.ujMegnev = m.value;
+      if (o) state.ujOsszeg = o.value;
+      if (d) state.ujDatum = d.value;
+      if (k) state.ujBevKi = k.value;
+      if (kt) state.ujKiTart = kt.value;
+      if (kn) state.ujKinekTart = kn.value;
+    }
+
+    function addPreset(delta) {
+      playClick();
+      syncAddForm();
+      const cur = parsePositiveAmount(state.ujOsszeg) || 0;
+      state.ujOsszeg = String(cur + delta);
+      const inp = document.getElementById("inpOsszeg");
+      if (inp) inp.value = state.ujOsszeg;
+    }
+
+    // --- TX ROW COMPONENT ---
+    function renderTxRow(r) {
+      let icoCls = "exp", amtCls = "exp", pre = "−", katLbl = r.kat;
+      if (r.kat.startsWith("Bevétel:")) { icoCls = "inc"; amtCls = "inc"; pre = "+"; katLbl = r.kat.replace("Bevétel: ", ""); }
+      else if (r.kat === "Egyenleg: Korrekció") { icoCls = "corr"; amtCls = "corr"; pre = r.osszeg > 0 ? "+" : ""; katLbl = "Korrekció"; }
+      else if (r.kat.startsWith("Hitel:")) { icoCls = "loan"; amtCls = "loan"; pre = ""; }
+      else if (r.kat.startsWith("Albérlet:")) { icoCls = "rent"; amtCls = "rent"; pre = ""; }
+      else if (r.kat === "Tartozás: Rendezve") { icoCls = "inc"; amtCls = "inc"; pre = ""; katLbl = "Rendezve"; }
+      else if (r.kat === "Tartozás") { icoCls = "exp"; amtCls = "debt"; pre = ""; }
+      const nev = r.megnev.split("|")[0].trim();
+      const amtStr = state.privacyMode ? "••• Ft" : `${pre}${fmtNum(Math.abs(r.osszeg))} Ft`;
+      return `<div class="tx-row ${r.kat === "Tartozás: Rendezve" ? "settled" : ""}" onclick="openSheet('edit', ${r.sheetRow})">
+        <div class="tx-ico ${icoCls}">${katIcon(r.kat)}</div>
+        <div class="tx-mid">
+          <div class="tx-title">${escHtml(nev)}</div>
+          <div class="tx-meta"><span>${escHtml(katLbl)}</span><span>•</span><span>${escHtml(r.ki)}</span><span>•</span><span>${escHtml(r.datum)}</span></div>
+        </div>
+        <div class="tx-amt tabular ${amtCls}">${amtStr}</div>
+      </div>`;
+    }
+
+    // --- MAIN RENDER ---
     function render() {
       const root = document.getElementById("appRoot");
 
       if (state.titkosMod) {
         root.innerHTML = `
           <div class="love-card">
-            <div class="love-hearts">💖 ✨ 🎄 ✨ 💖</div>
+            <div style="font-size:1.7rem; letter-spacing:8px;">💖 ✨ 🎄 ✨ 💖</div>
             <div class="love-title">Drága Vivienem ❤️</div>
             <div class="love-body">
-              Ha ezt most olvasod, megtaláltad a kis titkos rejtekhelyünket ebben az alkalmazásban. 🎄✨<br><br>
+              Ha ezt most olvasod, megtaláltad a kis titkos rejtekhelyünket ebben az alkalmazásban. ✨<br><br>
               Nemcsak a közös pénzügyeinket és a mindennapjainkat szeretem veled építeni, hanem minden egyes közös pillanatot, nevetést és csendet is melletted. Te vagy a legjobb dolog, ami velem történt, és végtelenül hálás vagyok azért, hogy vagy nekem.<br><br>
               <b>Nagyon-nagyon szeretlek, ma, holnap és mindörökké! 💕</b>
             </div>
             <div class="love-sign">— Örökké a tiéd, Zsolt ❤️</div>
           </div>
-          <div style="text-align:center;">
-            <button id="loveMusicBtn" class="music-btn" onclick="toggleMusic()">🎵 Romantikus zene indítása</button>
-          </div>
-          <button class="btn-primary" onclick="if(musicPlaying)toggleMusic(); state.titkosMod=false; playClick(); render();">🔙 Vissza a pénzügyekhez</button>
+          <button id="loveMusicBtn" class="btn-secondary" onclick="toggleMusic()">🎵 Romantikus zene indítása</button>
+          <button class="btn-primary" style="margin-top:10px;" onclick="stopMusic(); state.titkosMod=false; playClick(); render();">🔙 Vissza a pénzügyekhez</button>
         `;
+        document.getElementById("dockRoot").innerHTML = "";
+        document.getElementById("sheetRoot").innerHTML = "";
         return;
       }
-
-      const bal = calcBalance();
-      const ma = new Date();
-      const maHo = String(ma.getMonth() + 1).padStart(2, "0");
-      const maNap = String(ma.getDate()).padStart(2, "0");
 
       const isFestive = state.theme === "festive";
-      const navItems = [
-        ["uj", isFestive ? "🎁" : "➕", "Új tétel"],
-        ["stat", "📊", "Statisztika"],
-        ["alb", "🏠", "Albérlet"],
-        ["hitel", "🏦", "Hitel"],
-        ["lista", "📜", "Napló"]
-      ];
-
-      let pageContent = "";
-      if (state.aktivOldal === "uj") pageContent = renderUjTetel();
-      else if (state.aktivOldal === "stat") pageContent = renderStat();
-      else if (state.aktivOldal === "alb") pageContent = renderAlberlet();
-      else if (state.aktivOldal === "hitel") pageContent = renderHitel();
-      else if (state.aktivOldal === "lista") pageContent = renderNaplo();
-
+      const ma = new Date();
+      const maStr = `${HONAP_NEVEK[ma.getMonth()]} ${ma.getDate()}.`;
       const syncTime = formatSyncTime(state.lastSync);
-      const syncHintHtml = state.isOffline
-        ? `<div class="sync-hint" style="color:#fda4af;">⚠️ Offline mód${syncTime ? ` • utolsó frissítés: ${syncTime}` : ""}</div>`
-        : (syncTime ? `<div class="sync-hint">☁️ Szinkronizálva: ${syncTime}${state.apiToken ? " • 🔐 Token aktív" : ""}</div>` : "");
+      const statusTxt = state.isOffline ? "Offline" : (syncTime ? `Szinkr. ${syncTime}` : "Online");
 
-      let modalsHtml = "";
-      if (state.editTx) {
-        const et = state.editTx;
-        modalsHtml += `
-          <div class="modal-backdrop" onclick="if(event.target===this){state.editTx=null; render();}">
-            <div class="modal-card">
-              <div class="modal-title">
-                <span>✏️ Tétel szerkesztése</span>
-                <button class="icon-btn" onclick="playClick(); state.editTx=null; render();">✕</button>
-              </div>
-              <div class="field"><label>Megnevezés</label><input type="text" id="editMegnev" value="${escAttr(et.megnev)}" /></div>
-              <div class="two-col field">
-                <div><label>Összeg (Ft)</label><input type="number" id="editOsszeg" value="${escAttr(et.osszeg)}" /></div>
-                <div><label>Dátum</label><input type="date" id="editDatum" value="${escAttr(et.datum || todayStr())}" /></div>
-              </div>
-              <div class="even-col field">
-                <div><label>Ki?</label><input type="text" id="editKi" value="${escAttr(et.ki)}" /></div>
-                <div><label>Kategória</label><input type="text" id="editKat" value="${escAttr(et.kat)}" /></div>
-              </div>
-              <button class="btn-primary" id="btnSaveEdit" onclick="submitEditTx(this)">💾 Módosítás mentése</button>
-              <button class="btn-secondary" onclick="playClick(); state.editTx=null; render();">Mégse</button>
-            </div>
-          </div>
-        `;
-      }
-
-      if (state.settingsOpen) {
-        modalsHtml += `
-          <div class="modal-backdrop" onclick="if(event.target===this){state.settingsOpen=false; render();}">
-            <div class="modal-card">
-              <div class="modal-title">
-                <span>⚙️ Beállítások</span>
-                <button class="icon-btn" onclick="playClick(); state.settingsOpen=false; render();">✕</button>
-              </div>
-              <div class="field">
-                <label>Megjelenés témája</label>
-                <button class="btn-secondary" onclick="toggleTheme()">
-                  ${isFestive ? "✨ Váltás letisztult egész éves témára" : "🎄 Váltás karácsonyi témára"}
-                </button>
-              </div>
-              <div class="field" style="margin-top:12px;">
-                <label>🔐 API Token / PIN (opcionális)</label>
-                <input type="password" id="inpApiToken" value="${escAttr(state.apiToken)}" placeholder="Hagyd üresen, ha nincs beállítva" />
-                <div style="font-size:0.71rem; color:#94a3b8; margin-top:5px; line-height:1.4;">
-                  Ha a Google Apps Scriptben bekapcsolod a token-ellenőrzést, add meg itt ugyanazt a kulcsot. A telefonod helyben megjegyzi.
-                </div>
-              </div>
-              <button class="btn-primary" onclick="saveApiToken()">💾 Token mentése és frissítés</button>
-              <button class="btn-secondary" onclick="playClick(); state.settingsOpen=false; render();">Bezárás</button>
-            </div>
-          </div>
-        `;
-      }
+      let content = "";
+      if (state.page === "home") content = renderHome();
+      else if (state.page === "stat") content = renderStat();
+      else if (state.page === "otthon") content = renderOtthon();
+      else if (state.page === "lista") content = renderNaplo();
 
       root.innerHTML = `
-        <div class="app-header">
-          <div class="app-brand">
-            <div class="tree-btn" onclick="tapTree()">${isFestive ? "🎄" : "💰"}</div>
+        <header class="topbar">
+          <div class="brand" onclick="tapBrand()">
+            <div class="brand-mark">${isFestive ? "🎄" : "Z&amp;V"}</div>
             <div>
-              <div class="app-title">Közös Pénzügyek</div>
-              <div class="app-date">Zsolt &amp; Vivien • ${maHo}. ${maNap}.${isFestive ? " ❄️" : ""}</div>
+              <div class="brand-name">Közös Pénzügyek</div>
+              <div class="brand-sub">
+                <span id="syncDot" class="sync-dot ${state.isSyncing ? "syncing" : state.isOffline ? "offline" : ""}"></span>
+                <span>${maStr} • ${statusTxt}</span>
+              </div>
             </div>
           </div>
-          <div class="header-actions">
-            <button class="icon-btn" title="Téma váltása" onclick="toggleTheme()">${isFestive ? "✨" : "🎄"}</button>
-            <button class="icon-btn" title="Beállítások" onclick="playClick(); syncUjInputs(); syncAlbBefizInputs(); state.settingsOpen=true; render();">⚙️</button>
-            <div class="balance-chip ${bal < 0 ? "neg" : ""}" onclick="toggleSync()">
-              <span class="balance-lbl">Kassza ⚖️</span>
-              <span class="balance-val">${fmtFt(bal)} Ft</span>
-            </div>
+          <div class="topbar-actions">
+            <button class="icon-btn ${state.privacyMode ? "active" : ""}" title="Összegek elrejtése" onclick="togglePrivacy()">
+              ${state.privacyMode ? ICONS.eyeOff : ICONS.eye}
+            </button>
+            <button class="icon-btn" title="Beállítások" onclick="openSheet('settings')">
+              ${ICONS.settings}
+            </button>
           </div>
-        </div>
-        ${syncHintHtml}
+        </header>
+        <main class="page-enter">${content}</main>
+      `;
 
-        <div class="sync-panel">
-          <div class="sync-toggle" onclick="toggleSync()">
-            <span>⚖️ Egyenleg pontosítása (${fmtFt(bal)} Ft)</span>
-            <span id="syncArrow" class="sync-arrow ${state.syncOpen ? "open" : ""}">▼</span>
-          </div>
-          <div id="syncBody" class="sync-body ${state.syncOpen ? "open" : ""}">
-            <div style="color:#cbd5e1; font-size:0.75rem; margin-bottom:8px;">
-              Írd be a valós bankszámla egyenlegedet — a rendszer rögzíti a különbözetet anélkül, hogy torzítaná a havi statisztikákat.
-            </div>
-            <input type="number" id="inpValosEgyenleg" placeholder="pl. 142500" />
-            <button class="btn-primary" id="btnSaveSync" onclick="saveBalanceSync(${bal}, this)">✅ Egyenleg rögzítése erre az összegre</button>
-          </div>
-        </div>
+      renderDock();
+      renderSheet();
+    }
 
-        <nav class="top-nav-bar">
-          ${navItems.map(([k, ico, lbl]) => `
-            <div class="nav-item ${state.aktivOldal === k ? "active" : ""}" onclick="switchPage('${k}')">
-              <span class="nav-item-ico">${ico}</span>
-              <span>${lbl}</span>
-            </div>
-          `).join("")}
+    function renderDock() {
+      const dock = document.getElementById("dockRoot");
+      if (state.titkosMod) { dock.innerHTML = ""; return; }
+      dock.innerHTML = `
+        <nav class="bottom-dock" aria-label="Fő navigáció">
+          <div class="dock-item ${state.page === "home" ? "active" : ""}" onclick="go('home')">${ICONS.home}<span>Áttekintés</span></div>
+          <div class="dock-item ${state.page === "stat" ? "active" : ""}" onclick="go('stat')">${ICONS.chart}<span>Statisztika</span></div>
+          <div class="dock-fab" onclick="openSheet('add')" aria-label="Új tétel">${ICONS.plus}</div>
+          <div class="dock-item ${state.page === "otthon" ? "active" : ""}" onclick="go('otthon')">${ICONS.wallet}<span>Otthon</span></div>
+          <div class="dock-item ${state.page === "lista" ? "active" : ""}" onclick="go('lista')">${ICONS.list}<span>Napló</span></div>
         </nav>
-
-        <div class="page-animate">
-          ${pageContent}
-        </div>
-        ${modalsHtml}
       `;
     }
 
-    // --- 1. ÚJ TÉTEL ---
-    function renderUjTetel() {
-      const isBev = state.ujTipus === "bevetel";
-      const opciok = isBev ? BEVETEL_OPCIOK : KIADAS_OPCIOK;
-      const aktKat = isBev ? state.ujBevKat : state.ujKiKat;
+    // --- 1. HOME DASHBOARD ---
+    function renderHome() {
+      const bal = calcBalance();
+      const maYm = todayStr().slice(0, 7);
+      const ms = getMonthStats(maYm);
+      const diff = ms.zsoltKi - ms.vivienKi;
+      const halfDiff = Math.round(Math.abs(diff) / 2);
+      const whoMore = diff > 0 ? "Zsolt" : "Vivien";
+      const whoLess = diff > 0 ? "Vivien" : "Zsolt";
 
-      let extraFields = "";
-      if (isBev) {
-        extraFields = `
-          <div class="field">
-            <label>Kitől / Ki tette bele?</label>
-            <input type="text" id="inpKi" value="${escAttr(state.ujBevKi)}" oninput="state.ujBevKi=this.value;" placeholder="pl. Zsolt, Vivien, Szülők" />
-          </div>
-        `;
-      } else if (aktKat === "Tartozás") {
-        extraFields = `
-          <div class="even-col field">
-            <div><label>Ki tartozik?</label><input type="text" id="inpKiTart" value="${escAttr(state.ujKiTart)}" oninput="state.ujKiTart=this.value;" placeholder="pl. Zsolt" /></div>
-            <div><label>Kinek?</label><input type="text" id="inpKinekTart" value="${escAttr(state.ujKinekTart)}" oninput="state.ujKinekTart=this.value;" placeholder="pl. Vivien" /></div>
-          </div>
-        `;
-      } else {
-        extraFields = `
-          <div class="seg-group">
-            <div class="seg-btn ${state.ujKi === "Zsolt" ? "active" : ""}" onclick="playClick(); syncUjInputs(); state.ujKi='Zsolt'; render();">Zsolt</div>
-            <div class="seg-btn ${state.ujKi === "Vivien" ? "active" : ""}" onclick="playClick(); syncUjInputs(); state.ujKi='Vivien'; render();">Vivien</div>
-          </div>
-        `;
-      }
+      const recent = [...state.rows].reverse().slice(0, 5);
 
       return `
-        <div class="seg-group">
-          <div class="seg-btn ${!isBev ? "active" : ""}" onclick="playClick(); syncUjInputs(); state.ujTipus='kiadas'; render();">➖ Kiadás</div>
-          <div class="seg-btn ${isBev ? "active" : ""}" onclick="playClick(); syncUjInputs(); state.ujTipus='bevetel'; render();">➕ Bevétel</div>
-        </div>
-
-        <div class="sec-title">1. Válassz kategóriát</div>
-        <div class="cat-grid ${isBev ? "cols-2" : ""}">
-          ${opciok.map(([val, lbl]) => `
-            <div class="cat-chip ${aktKat === val ? "active" : ""}" onclick="playClick(); syncUjInputs(); ${isBev ? `state.ujBevKat='${val}'` : `state.ujKiKat='${val}'`}; render();">
-              ${aktKat === val ? "✓ " : ""}${lbl}
+        <section class="hero-card">
+          <div class="hero-top">
+            <span class="hero-lbl">Közös kassza egyenleg</span>
+            <span class="hero-chip">${HONAP_NEVEK[new Date().getMonth()]}</span>
+          </div>
+          <div class="hero-amount tabular ${bal < 0 ? "neg" : ""}">${fmtFt(bal)}</div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-lbl"><span style="color:var(--pos);">↑</span> E havi bevétel</div>
+              <div class="hero-stat-val tabular" style="color:var(--pos);">${fmtFt(ms.osszBev)}</div>
             </div>
-          `).join("")}
+            <div class="hero-stat">
+              <div class="hero-stat-lbl"><span style="color:var(--neg);">↓</span> E havi kiadás</div>
+              <div class="hero-stat-val tabular" style="color:#fecdd3;">${fmtFt(ms.osszKi)}</div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="hero-btn primary" onclick="openSheet('add')">＋ Új tétel</button>
+            <button class="hero-btn ghost" onclick="openSheet('sync')">⚖️ Pontosítás</button>
+          </div>
+        </section>
+
+        <div class="quick-row">
+          <div class="quick-tile" onclick="openSheet('add', {tipus:'kiadas', kat:'Élelmiszer & Háztartás'})">
+            <div class="quick-ico">🛒</div><span class="quick-lbl">Vásárlás</span>
+          </div>
+          <div class="quick-tile" onclick="openSheet('add', {tipus:'kiadas', kat:'Étterem & Randi'})">
+            <div class="quick-ico">🍽️</div><span class="quick-lbl">Randi</span>
+          </div>
+          <div class="quick-tile" onclick="openSheet('add', {tipus:'kiadas', kat:'Üzemanyag & Autó'})">
+            <div class="quick-ico">⛽</div><span class="quick-lbl">Autó</span>
+          </div>
+          <div class="quick-tile" onclick="openSheet('add', {tipus:'bevetel', kat:'Közös kasszába befizetés'})">
+            <div class="quick-ico">💰</div><span class="quick-lbl">Befizetés</span>
+          </div>
         </div>
 
-        <div class="sec-title">2. Részletek</div>
-        ${extraFields}
-        <div class="field">
-          <label>Megnevezés</label>
-          <input type="text" id="inpMegnev" value="${escAttr(state.ujMegnev)}" oninput="state.ujMegnev=this.value;" placeholder="${isBev ? "pl. Havi keret, Visszatérítés" : "Mit vettetek? (pl. Lidl, Kávézó)"}" />
-        </div>
-        <div class="two-col field">
-          <div><label>Összeg (Ft)</label><input type="number" inputmode="numeric" id="inpOsszeg" value="${escAttr(state.ujOsszeg)}" oninput="state.ujOsszeg=this.value;" placeholder="pl. 15000" /></div>
-          <div><label>Dátum</label><input type="date" id="inpDatum" value="${escAttr(state.ujDatum || todayStr())}" oninput="state.ujDatum=this.value;" onchange="state.ujDatum=this.value;" /></div>
-        </div>
-        <button class="btn-primary" id="btnSaveUj" onclick="submitUjTetel()">${state.theme === "festive" ? "🎄" : "✅"} Rögzítés a felhőbe</button>
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Havi megoszlás &amp; kiegyenlítés</span>
+            <button class="card-link" onclick="go('stat')">Részletek →</button>
+          </div>
+          ${halfDiff >= 100
+            ? `<div class="settle-banner">
+                <div class="settle-ico">🤝</div>
+                <div class="settle-text">Ebben a hónapban <b>${whoMore}</b> <b class="tabular">${fmtFt(Math.abs(diff))}</b>-tal többet fizetett ki.<br>Felezéshez: <b>${whoLess}</b> → <b>${whoMore}</b>: <b class="tabular" style="color:var(--warn);">${fmtFt(halfDiff)}</b></div>
+              </div>`
+            : `<div class="settle-banner even">
+                <div class="settle-ico">✨</div>
+                <div class="settle-text"><b>Teljes egyensúly!</b> Ebben a hónapban szinte fillérre ugyanannyit fizettetek ki.</div>
+              </div>`
+          }
+          <div class="split-bar">
+            <div class="split-z" style="width:${ms.osszKi > 0 ? (ms.zsoltKi / ms.osszKi * 100).toFixed(1) : 50}%"></div>
+            <div class="split-v" style="width:${ms.osszKi > 0 ? (ms.vivienKi / ms.osszKi * 100).toFixed(1) : 50}%"></div>
+          </div>
+          <div class="split-legend tabular">
+            <span>🟡 Zsolt: <b>${fmtFt(ms.zsoltKi)}</b></span>
+            <span>🟢 Vivien: <b>${fmtFt(ms.vivienKi)}</b></span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">E havi kiadások</span>
+            <span class="tabular" style="font-size:0.78rem; font-weight:700; color:var(--text-2);">${ms.kiadasok.length} tétel</span>
+          </div>
+          ${renderDonutSvg(ms.katList, ms.osszKi)}
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Legutóbbi tételek</span>
+            <button class="card-link" onclick="go('lista')">Mind (${state.rows.length}) →</button>
+          </div>
+          ${recent.map(r => renderTxRow(r)).join("") || `<div style="font-size:0.82rem; color:var(--muted);">Még nincs rögzített tétel.</div>`}
+        </section>
       `;
     }
 
-    async function submitUjTetel() {
-      syncUjInputs();
-      const megnev = state.ujMegnev.trim();
-      const osszeg = parsePositiveAmount(state.ujOsszeg);
-      const datum = state.ujDatum || todayStr();
-
-      if (["vivien", "szeretlek", "titok", "❤️"].includes(megnev.toLowerCase())) {
-        state.titkosMod = true;
-        hangeffekt("siker");
-        render();
-        return;
-      }
-
-      const isBev = state.ujTipus === "bevetel";
-      let ki = state.ujKi;
-      let kat = isBev ? `Bevétel: ${state.ujBevKat}` : state.ujKiKat;
-      let veglegesNev = megnev;
-
-      if (isBev) {
-        ki = state.ujBevKi.trim();
-        if (!ki) { hangeffekt("hiba"); showToast("Add meg, kitől származik! ⚠️"); return; }
-      } else if (kat === "Tartozás") {
-        const kiT = state.ujKiTart.trim();
-        const kinekT = state.ujKinekTart.trim();
-        if (!kiT || !kinekT) { hangeffekt("hiba"); showToast("Írd be mindkét fél nevét! ⚠️"); return; }
-        ki = kiT;
-        veglegesNev = `${megnev} (${kiT} → ${kinekT})`;
-      }
-
-      if (!megnev || osszeg === null) {
-        hangeffekt("hiba");
-        showToast("Írj be megnevezést és érvényes összeget! ⚠️");
-        return;
-      }
-
-      const btn = document.getElementById("btnSaveUj");
-      await appendRow(
-        [datum, ki, kat, veglegesNev, osszeg],
-        `Mentve: ${veglegesNev} (${fmtFt(osszeg)} Ft) ${state.theme === "festive" ? "🎄" : "✅"}`,
-        () => {
-          state.ujMegnev = "";
-          state.ujOsszeg = "";
-          state.ujDatum = "";
-          state.ujKiTart = "";
-          state.ujKinekTart = "";
-        },
-        btn
-      );
-    }
-
-    async function saveBalanceSync(aktBal, btnEl = null) {
-      const raw = document.getElementById("inpValosEgyenleg").value.trim();
-      const valos = Number(raw);
-      if (raw === "" || !Number.isFinite(valos)) { hangeffekt("hiba"); showToast("Érvényes számot adj meg!"); return; }
-      const elteres = valos - aktBal;
-      if (elteres === 0) { showToast("Az egyenleg már pontosan ennyi!"); return; }
-      const nev = `Egyenleg pontosítás (${fmtFt(aktBal)} → ${fmtFt(valos)} Ft)`;
-      const ok = await appendRow(
-        [todayStr(), "Zsolt", "Egyenleg: Korrekció", nev, elteres],
-        `Egyenleg beállítva: ${fmtFt(valos)} Ft ⚖️`,
-        () => { state.syncOpen = false; },
-        btnEl
-      );
-      if (ok) render();
-    }
-
-    // --- 2. STATISZTIKA ---
+    // --- 2. STATISTICS ---
     function renderStat() {
       const nemHitel = state.rows.filter(r => !KIZART_KATEGORIAK.includes(r.kat));
       const honapok = [...new Set(nemHitel.map(r => r.datum.slice(0, 7)).filter(h => /^\d{4}-\d{2}$/.test(h)))].sort().reverse();
       if (!state.statIdoszak && honapok.length) state.statIdoszak = honapok[0];
+      if (!state.statIdoszak) state.statIdoszak = todayStr().slice(0, 7);
 
-      const szurt = (state.statIdoszak === "OSSZES" || !state.statIdoszak)
-        ? state.rows
-        : state.rows.filter(r => r.datum.startsWith(state.statIdoszak));
-
-      const idoszakCim = (state.statIdoszak === "OSSZES") ? "Minden hónap" : honapCimke(state.statIdoszak || "");
-      const bevetelek = szurt.filter(r => r.kat.startsWith("Bevétel:"));
-      const tartozasok = szurt.filter(r => r.kat === "Tartozás");
-      const kiadasok = szurt.filter(r => !r.kat.startsWith("Bevétel:") && !KIZART_KATEGORIAK.includes(r.kat));
-
-      const osszBev = bevetelek.reduce((s, r) => s + r.osszeg, 0);
-      const osszKi = kiadasok.reduce((s, r) => s + r.osszeg, 0);
-      const egyenleg = osszBev - osszKi;
-
-      let pillsHtml = `<div class="pills-row">
-        ${honapok.map(h => `<div class="pill-btn ${state.statIdoszak === h ? "active" : ""}" onclick="playClick(); state.statIdoszak='${h}'; render();">${honapCimke(h)}</div>`).join("")}
-        <div class="pill-btn ${state.statIdoszak === "OSSZES" ? "active" : ""}" onclick="playClick(); state.statIdoszak='OSSZES'; render();">♾️ Összes</div>
-      </div>`;
+      const ms = getMonthStats(state.statIdoszak);
+      const idoszakCim = state.statIdoszak === "OSSZES" ? "Minden hónap" : honapCimke(state.statIdoszak);
+      const zPct = ms.osszKi > 0 ? Math.round(ms.zsoltKi / ms.osszKi * 1000) / 10 : 50;
+      const vPct = Math.round((100 - zPct) * 10) / 10;
 
       let bodyHtml = "";
-      if (state.statAlNezet === "kiadas") {
-        const zsoltKi = kiadasok.filter(r => r.ki === "Zsolt").reduce((s, r) => s + r.osszeg, 0);
-        const vivienKi = kiadasok.filter(r => r.ki === "Vivien").reduce((s, r) => s + r.osszeg, 0);
-        const zPct = osszKi > 0 ? Math.round(zsoltKi / osszKi * 1000) / 10 : 50;
-        const vPct = Math.round((100 - zPct) * 10) / 10;
-
-        const katMap = {};
-        kiadasok.forEach(r => {
-          if (!katMap[r.kat]) katMap[r.kat] = { sum: 0, db: 0 };
-          katMap[r.kat].sum += r.osszeg;
-          katMap[r.kat].db++;
-        });
-        const katList = Object.entries(katMap).sort((a, b) => b[1].sum - a[1].sum);
-
+      if (state.statSub === "kiadas") {
         bodyHtml = `
-          <div class="glass-card">
-            <div class="glass-header"><span>👥 Ki mennyit fizetett</span></div>
-            <div style="display:flex; justify-content:space-between; font-size:0.80rem;">
-              <span>🟡 <b>Zsolt:</b> ${fmtFt(zsoltKi)} Ft (${zPct}%)</span>
-              <span>🟢 <b>Vivien:</b> ${fmtFt(vivienKi)} Ft (${vPct}%)</span>
-            </div>
-            <div class="split-bar">
-              <div class="split-zsolt" style="width:${zPct}%"></div>
-              <div class="split-vivien" style="width:${vPct}%"></div>
-            </div>
-          </div>
-          <div class="glass-card">
-            <div class="glass-header"><span>📊 Kategóriák bontása</span><span>${katList.length} db</span></div>
-            ${katList.length === 0 ? "Nincs kiadás." : katList.map(([k, v], idx) => {
-              const pct = osszKi > 0 ? (v.sum / osszKi * 100).toFixed(1) : "0.0";
-              return `<div class="cat-row" style="animation: fadeSlideUp 0.3s var(--smooth) ${idx * 0.04}s both;">
+          <section class="card">
+            <div class="card-head"><span class="card-title">Kategória arányok</span></div>
+            ${renderDonutSvg(ms.katList, ms.osszKi)}
+          </section>
+          <section class="card">
+            <div class="card-head"><span class="card-title">Részletes bontás</span><span style="font-size:0.75rem; color:var(--muted);">${ms.katList.length} kat.</span></div>
+            ${ms.katList.length === 0 ? `<div style="font-size:0.82rem; color:var(--muted);">Nincs kiadás.</div>` : ms.katList.map(([k, v], i) => {
+              const pct = ms.osszKi > 0 ? (v.sum / ms.osszKi * 100).toFixed(1) : "0.0";
+              const col = CHART_COLORS[i % CHART_COLORS.length];
+              return `<div class="cat-row">
                 <div class="cat-top">
-                  <div><b>${escHtml(k)}</b> <span class="cat-pct">${pct}%</span></div>
-                  <div><b>${fmtFt(v.sum)} Ft</b> <span style="color:#94a3b8; font-size:0.72rem;">(${v.db})</span></div>
+                  <span>${katIcon(k)} <b>${escHtml(k)}</b><span class="pct-badge tabular">${pct}%</span></span>
+                  <span class="tabular"><b>${fmtFt(v.sum)}</b></span>
                 </div>
-                <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${Math.min(100, Number(pct))}%"></div></div>
+                <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${Math.min(100, Number(pct))}%; background:${col};"></div></div>
               </div>`;
             }).join("")}
-          </div>
-        `;
-      } else if (state.statAlNezet === "bevetel") {
-        const bevMap = {};
-        bevetelek.forEach(r => { bevMap[r.ki] = (bevMap[r.ki] || 0) + r.osszeg; });
-        bodyHtml = `<div class="glass-card"><div class="glass-header"><span>💰 Befizetők aránya</span></div>
-          ${Object.entries(bevMap).map(([k, v]) => `<div class="cat-row"><div class="cat-top"><b>👤 ${escHtml(k)}</b><b style="color:#6ee7b7;">${fmtFt(v)} Ft</b></div></div>`).join("") || "Nincs bevétel."}
-        </div>`;
-      } else {
-        const rendezett = szurt.filter(r => r.kat === "Tartozás: Rendezve");
-        bodyHtml = `<div class="glass-card"><div class="glass-header"><span>💸 Aktív tartozások</span><span>${tartozasok.length} db</span></div>
-          ${tartozasok.map(r => `<div class="cat-row"><div class="cat-top" style="gap:8px;">
-            <div style="min-width:0;"><b>${escHtml(r.megnev)}</b><div style="font-size:0.70rem; color:#94a3b8;">${escHtml(r.datum)}</div></div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <b style="color:#fda4af; white-space:nowrap;">${fmtFt(r.osszeg)} Ft</b>
-              <button class="btn-sm" onclick="settleDebt(${r.sheetRow}, this)">✅ Rendezve</button>
+          </section>
+          <section class="card">
+            <div class="card-head"><span class="card-title">Ki mennyit fizetett</span></div>
+            <div class="split-bar">
+              <div class="split-z" style="width:${zPct}%"></div>
+              <div class="split-v" style="width:${vPct}%"></div>
             </div>
-          </div></div>`).join("") || "Nincs aktív tartozás. 🎉"}
-        </div>
-        ${rendezett.length ? `<div class="glass-card"><div class="glass-header"><span>✅ Rendezett tartozások</span><span>${rendezett.length} db</span></div>
-          ${rendezett.map(r => `<div class="cat-row" style="opacity:0.65;"><div class="cat-top">
-            <div><b>${escHtml(r.megnev)}</b><div style="font-size:0.70rem; color:#94a3b8;">Rendezve: ${escHtml(r.datum)}</div></div>
-            <b style="color:#6ee7b7; white-space:nowrap;">${fmtFt(r.osszeg)} Ft</b>
+            <div class="split-legend tabular">
+              <span>🟡 Zsolt: <b>${fmtFt(ms.zsoltKi)}</b> (${zPct}%)</span>
+              <span>🟢 Vivien: <b>${fmtFt(ms.vivienKi)}</b> (${vPct}%)</span>
+            </div>
+          </section>
+        `;
+      } else if (state.statSub === "bevetel") {
+        const bevMap = {};
+        ms.bevetelek.forEach(r => { bevMap[r.ki] = (bevMap[r.ki] || 0) + r.osszeg; });
+        const list = Object.entries(bevMap).sort((a, b) => b[1] - a[1]);
+        bodyHtml = `<section class="card">
+          <div class="card-head"><span class="card-title">Befizetők megoszlása</span></div>
+          ${list.map(([k, v]) => {
+            const pct = ms.osszBev > 0 ? (v / ms.osszBev * 100).toFixed(1) : "0.0";
+            return `<div class="cat-row">
+              <div class="cat-top"><span>👤 <b>${escHtml(k)}</b><span class="pct-badge tabular">${pct}%</span></span><b class="tabular" style="color:var(--pos);">${fmtFt(v)}</b></div>
+              <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${Math.min(100, Number(pct))}%; background:var(--pos);"></div></div>
+            </div>`;
+          }).join("") || `<div style="font-size:0.82rem; color:var(--muted);">Nincs bevétel ebben az időszakban.</div>`}
+        </section>`;
+      } else {
+        bodyHtml = `<section class="card">
+          <div class="card-head"><span class="card-title">Aktív tartozások</span><span class="badge warn">${ms.tartozasok.length} db</span></div>
+          ${ms.tartozasok.map(r => `<div class="cat-row"><div class="cat-top">
+            <div style="min-width:0;"><b>${escHtml(r.megnev)}</b><div style="font-size:0.70rem; color:var(--muted);">${escHtml(r.datum)}</div></div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <b class="tabular" style="color:var(--neg); white-space:nowrap;">${fmtFt(r.osszeg)}</b>
+              <button class="btn-sm" onclick="settleDebt(${r.sheetRow}, this)">Rendezve</button>
+            </div>
+          </div></div>`).join("") || `<div style="font-size:0.82rem; color:var(--muted);">Nincs aktív tartozás 🎉</div>`}
+        </section>
+        ${ms.rendezett.length ? `<section class="card">
+          <div class="card-head"><span class="card-title">Rendezett tartozások</span><span class="badge ok">${ms.rendezett.length} db</span></div>
+          ${ms.rendezett.map(r => `<div class="cat-row" style="opacity:0.65;"><div class="cat-top">
+            <div><b>${escHtml(r.megnev)}</b><div style="font-size:0.70rem; color:var(--muted);">${escHtml(r.datum)}</div></div>
+            <b class="tabular" style="color:var(--pos);">${fmtFt(r.osszeg)}</b>
           </div></div>`).join("")}
-        </div>` : ""}`;
+        </section>` : ""}`;
       }
 
       return `
-        ${pillsHtml}
-        <div class="glass-card">
-          <div class="glass-header"><span>📌 Havi mérleg</span><span style="color:#cbd5e1;">${idoszakCim}</span></div>
-          <div class="kpi-hero-box">
-            <div class="kpi-lbl">Időszaki egyenleg</div>
-            <div class="kpi-val" style="font-size:1.35rem; color:${egyenleg >= 0 ? "#34d399" : "#fda4af"};">${fmtFt(egyenleg)} Ft</div>
-          </div>
-          <div class="kpi-two-grid">
-            <div class="kpi-mini-box"><div class="kpi-lbl">➕ Bevétel</div><div class="kpi-val" style="color:#6ee7b7;">${fmtFt(osszBev)} Ft</div></div>
-            <div class="kpi-mini-box"><div class="kpi-lbl">➖ Kiadás</div><div class="kpi-val" style="color:#fde68a;">${fmtFt(osszKi)} Ft</div></div>
-          </div>
-        </div>
         <div class="pills-row">
-          <div class="pill-btn ${state.statAlNezet === "kiadas" ? "active" : ""}" onclick="playClick(); state.statAlNezet='kiadas'; render();">📤 Kiadások</div>
-          <div class="pill-btn ${state.statAlNezet === "bevetel" ? "active" : ""}" onclick="playClick(); state.statAlNezet='bevetel'; render();">📥 Bevételek</div>
-          <div class="pill-btn ${state.statAlNezet === "tartozas" ? "active" : ""}" onclick="playClick(); state.statAlNezet='tartozas'; render();">💸 Tartozások</div>
+          ${honapok.map(h => `<div class="pill ${state.statIdoszak === h ? "active" : ""}" onclick="playClick(); state.statIdoszak='${h}'; render();">${honapCimke(h)}</div>`).join("")}
+          <div class="pill ${state.statIdoszak === "OSSZES" ? "active" : ""}" onclick="playClick(); state.statIdoszak='OSSZES'; render();">Összes</div>
         </div>
-        <div class="page-animate">${bodyHtml}</div>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Időszaki mérleg • ${idoszakCim}</span>
+          </div>
+          <div style="text-align:center; padding:4px 0 12px 0;">
+            <div style="font-size:0.70rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.07em;">Nettó egyenleg</div>
+            <div class="tabular" style="font-size:1.75rem; font-weight:800; color:${ms.netto >= 0 ? "var(--pos)" : "var(--neg)"}; margin-top:2px;">${fmtFt(ms.netto, true)}</div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-lbl">↑ Bevétel</div><div class="kpi-val tabular" style="color:var(--pos);">${fmtFt(ms.osszBev)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">↓ Kiadás</div><div class="kpi-val tabular" style="color:#fecdd3;">${fmtFt(ms.osszKi)}</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">6 havi trend</span>
+            <span style="font-size:0.68rem; color:var(--muted);"><span style="color:var(--pos);">■</span> Bevétel &nbsp; <span style="color:var(--neg);">■</span> Kiadás</span>
+          </div>
+          ${renderTrendChart(state.statIdoszak)}
+        </section>
+
+        <div class="seg cols-3">
+          <div class="seg-btn ${state.statSub === "kiadas" ? "active" : ""}" onclick="playClick(); state.statSub='kiadas'; render();">Kiadások</div>
+          <div class="seg-btn ${state.statSub === "bevetel" ? "active" : ""}" onclick="playClick(); state.statSub='bevetel'; render();">Bevételek</div>
+          <div class="seg-btn ${state.statSub === "tartozas" ? "active" : ""}" onclick="playClick(); state.statSub='tartozas'; render();">Tartozások</div>
+        </div>
+        ${bodyHtml}
       `;
     }
 
-    // --- 3. ALBÉRLET ---
-    function renderAlberlet() {
-      const ma = new Date();
-      const maPrefix = todayStr().slice(0, 7);
+    // --- 3. OTTHON (Albérlet + Mérőórák + Hitelek) ---
+    function renderOtthon() {
+      const tabs = [
+        ["alb", "🏠 Albérlet"],
+        ["ora", "⚡ Mérőórák"],
+        ["hitel", "🏦 Hitelek"],
+        ["beall", "⚙️ Lakás adatok"]
+      ];
+      let sub = "";
+      if (state.otthonTab === "alb") sub = renderAlberletSub();
+      else if (state.otthonTab === "ora") sub = renderOraSub();
+      else if (state.otthonTab === "hitel") sub = renderHitelSub();
+      else sub = renderAlbBeallSub();
+
+      return `
+        <div class="pills-row">
+          ${tabs.map(([k, lbl]) => `<div class="pill ${state.otthonTab === k ? "active" : ""}" onclick="playClick(); state.otthonTab='${k}'; render();">${lbl}</div>`).join("")}
+        </div>
+        ${sub}
+      `;
+    }
+
+    function getAlbMeta() {
       const beallRows = state.rows.filter(r => r.kat === "Albérlet: Beállítás");
       let berletiDij = 0, kaucio = 0, fizNap = 10, foberlo = "", megj = "";
-
       if (beallRows.length) {
         const last = beallRows[beallRows.length - 1];
         berletiDij = last.osszeg;
@@ -1779,54 +1778,89 @@
           if (p.startsWith("megj:")) megj = p.replace("megj:", "").trim();
         });
       }
+      return { berletiDij, kaucio, fizNap, foberlo, megj };
+    }
 
+    function renderAlberletSub() {
+      const meta = getAlbMeta();
+      const ma = new Date();
+      const maPrefix = todayStr().slice(0, 7);
       const albPenz = state.rows.filter(r => r.kat === "Lakhatás & Rezsi" || r.kat === "Albérlet: Csak napló" || r.megnev.startsWith("Albérlet:"));
       const ehaviAlb = albPenz.filter(r => r.datum.startsWith(maPrefix));
       const ehaviSum = ehaviAlb.reduce((s, r) => s + r.osszeg, 0);
       const osszAlbSum = albPenz.reduce((s, r) => s + r.osszeg, 0);
       const fizetve = ehaviAlb.some(r => /bérleti díj|lakbér|albérlet|lakhatás/i.test(r.megnev));
+      const osszVal = state.albOsszeg !== null ? state.albOsszeg : (meta.berletiDij || "");
+      const visible = [...albPenz].reverse().slice(0, state.albNaploLimit);
 
-      let subHtml = "";
-      if (state.albAlNezet === "befizetes") {
-        const osszVal = state.albOsszeg !== null ? state.albOsszeg : (berletiDij || "");
-        subHtml = `
-          <div class="sec-title">🏠 Lakhatás / Bérleti díj befizetése</div>
-          <div class="seg-group">
-            <div class="seg-btn ${state.albKi === "Zsolt" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albKi='Zsolt'; render();">Zsolt</div>
-            <div class="seg-btn ${state.albKi === "Vivien" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albKi='Vivien'; render();">Vivien</div>
+      return `
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Albérlet • ${HONAP_NEVEK[ma.getMonth()]}</span>
+            ${fizetve ? `<span class="badge ok">✓ E havi OK</span>` : `<span class="badge warn">⏳ Esedékes: ${meta.fizNap}.</span>`}
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-lbl">Bérleti díj</div><div class="kpi-val tabular" style="color:var(--warn);">${fmtFt(meta.berletiDij)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">E havi lakhatás</div><div class="kpi-val tabular" style="color:var(--pos);">${fmtFt(ehaviSum)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Kaució</div><div class="kpi-val tabular" style="color:var(--info);">${fmtFt(meta.kaucio)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Összes kiadás</div><div class="kpi-val tabular">${fmtFt(osszAlbSum)}</div></div>
+          </div>
+          ${meta.foberlo ? `<div style="font-size:0.75rem; color:var(--text-2); margin-top:10px;">👤 ${escHtml(meta.foberlo)}</div>` : ""}
+        </section>
+
+        <section class="card">
+          <div class="card-head"><span class="card-title">Lakhatás / bérleti díj befizetése</span></div>
+          <div class="seg">
+            <div class="seg-btn ${state.albKi === "Zsolt" ? "active" : ""}" onclick="playClick(); state.albKi='Zsolt'; render();">Zsolt</div>
+            <div class="seg-btn ${state.albKi === "Vivien" ? "active" : ""}" onclick="playClick(); state.albKi='Vivien'; render();">Vivien</div>
           </div>
           <div class="field"><label>Megjegyzés</label><input type="text" id="albMegj" value="${escAttr(state.albMegj)}" oninput="state.albMegj=this.value;" placeholder="pl. ${ma.getFullYear()}. ${HONAP_NEVEK[ma.getMonth()]} havi lakhatás" /></div>
           <div class="two-col field">
             <div><label>Összeg (Ft)</label><input type="number" inputmode="numeric" id="albOsszeg" value="${escAttr(osszVal)}" oninput="state.albOsszeg=this.value;" /></div>
-            <div><label>Dátum</label><input type="date" id="albDatum" value="${escAttr(state.albDatum || todayStr())}" oninput="state.albDatum=this.value;" onchange="state.albDatum=this.value;" /></div>
+            <div><label>Dátum</label><input type="date" id="albDatum" value="${escAttr(state.albDatum || todayStr())}" onchange="state.albDatum=this.value;" /></div>
           </div>
-          <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; margin:8px 0;">
+          <label style="display:flex; align-items:center; gap:9px; font-size:0.80rem; color:var(--text-2); margin:6px 0 12px 0;">
             <input type="checkbox" id="albKasszabol" ${state.albKasszabol ? "checked" : ""} onchange="state.albKasszabol=this.checked;" style="width:20px; min-height:20px;" />
-            💰 Levonom a közös kasszából is
+            Levonom a közös kasszából is
           </label>
-          <button class="btn-primary" id="btnSaveAlbBefiz" onclick="submitAlbBefiz(this)">🏠 Lakhatás befizetés mentése</button>
-        `;
-      } else if (state.albAlNezet === "ora") {
-        const oraRows = state.rows.filter(r => r.kat === "Albérlet: Óraállás");
-        const orak = {};
-        oraRows.forEach(r => {
-          const nev = r.megnev.split("|")[0].trim();
-          if (!orak[nev]) orak[nev] = [];
-          orak[nev].push(r);
-        });
-        subHtml = Object.entries(orak).map(([nev, list], idx) => {
+          <button class="btn-primary" id="btnSaveAlbBefiz" onclick="submitAlbBefiz(this)">Befizetés mentése</button>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><span class="card-title">Albérleti előzmények</span></div>
+          ${visible.map(r => renderTxRow(r)).join("") || `<div style="font-size:0.82rem; color:var(--muted);">Még nincs albérleti tétel.</div>`}
+          ${albPenz.length > state.albNaploLimit ? `<button class="btn-secondary" onclick="playClick(); state.albNaploLimit+=20; render();">Több betöltése (${albPenz.length - state.albNaploLimit})</button>` : ""}
+        </section>
+      `;
+    }
+
+    function renderOraSub() {
+      const oraRows = state.rows.filter(r => r.kat === "Albérlet: Óraállás");
+      const orak = {};
+      oraRows.forEach(r => {
+        const nev = r.megnev.split("|")[0].trim();
+        if (!orak[nev]) orak[nev] = [];
+        orak[nev].push(r);
+      });
+      return `
+        ${Object.entries(orak).map(([nev, list]) => {
           const last = list[list.length - 1];
           const prev = list.length >= 2 ? list[list.length - 2] : null;
           const diff = prev ? last.osszeg - prev.osszeg : null;
-          return `<div class="meter-box" style="animation-delay:${idx * 0.05}s;">
-            <div style="display:flex; justify-content:space-between;"><b>${escHtml(nev)}</b><span style="font-weight:800; color:#7dd3fc;">${fmtFt(last.osszeg)}</span></div>
-            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#94a3b8; margin-top:4px;">
-              <span>📅 ${escHtml(last.datum)}</span>
-              ${diff !== null && diff >= 0 ? `<span style="color:#6ee7b7;">(+${fmtFt(diff)} fogyasztás)</span>` : ""}
+          return `<div class="meter-card">
+            <div>
+              <div style="font-weight:700; font-size:0.88rem;">${escHtml(nev)}</div>
+              <div style="font-size:0.71rem; color:var(--muted); margin-top:2px;">📅 ${escHtml(last.datum)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="tabular" style="font-weight:800; font-size:1.05rem; color:var(--info);">${fmtNum(last.osszeg)}</div>
+              ${diff !== null && diff >= 0 ? `<div class="tabular" style="font-size:0.69rem; color:var(--pos);">+${fmtNum(diff)} fogyasztás</div>` : ""}
             </div>
           </div>`;
-        }).join("") + `
-          <div class="sec-title">Új óraállás rögzítése</div>
+        }).join("") || `<div class="card" style="font-size:0.82rem; color:var(--muted);">Még nincs rögzített óraállás.</div>`}
+
+        <section class="card">
+          <div class="card-head"><span class="card-title">Új óraállás rögzítése</span></div>
           <div class="field"><label>Mérőóra</label>
             <select id="oraTipus">
               <option>⚡ Villanyóra (kWh)</option>
@@ -1840,98 +1874,31 @@
             <div><label>Dátum</label><input type="date" id="oraDatum" value="${todayStr()}" /></div>
           </div>
           <div class="field"><label>Megjegyzés</label><input type="text" id="oraMegj" placeholder="pl. Fotózva, diktálva" /></div>
-          <button class="btn-primary" id="btnSaveOra" onclick="submitOra(this)">💾 Óraállás mentése</button>
-        `;
-      } else if (state.albAlNezet === "naplo") {
-        const list = [...albPenz, ...state.rows.filter(r => r.kat === "Albérlet: Óraállás")].sort((a, b) => b.sheetRow - a.sheetRow);
-        const visible = list.slice(0, state.albNaploLimit);
-        const moreBtn = list.length > state.albNaploLimit
-          ? `<button class="btn-secondary" onclick="playClick(); state.albNaploLimit+=20; render();">⬇️ Több betöltése (${list.length - state.albNaploLimit} további)</button>`
-          : "";
-        subHtml = (visible.map((r, idx) => renderTxCard(r, idx)).join("") || "Még nincs albérleti tétel.") + moreBtn;
-      } else {
-        subHtml = `
-          <div class="field"><label>Havi bérleti díj (Ft)</label><input type="number" id="setBerleti" value="${escAttr(berletiDij || "")}" /></div>
-          <div class="field"><label>Letett kaució (Ft)</label><input type="number" id="setKaucio" value="${escAttr(kaucio || "")}" /></div>
-          <div class="field"><label>Fizetési határnap (nap)</label><input type="number" id="setNap" value="${escAttr(fizNap)}" /></div>
-          <div class="field"><label>Főbérlő neve / tel</label><input type="text" id="setFob" value="${escAttr(foberlo)}" /></div>
-          <div class="field"><label>Megjegyzés</label><input type="text" id="setMegj" value="${escAttr(megj)}" /></div>
-          <button class="btn-primary" id="btnSaveAlbAdatok" onclick="submitAlbAdatok(this)">💾 Lakás adatainak mentése</button>
-        `;
-      }
-
-      return `
-        <div class="glass-card">
-          <div class="glass-header">
-            <span>🏠 Albérlet (${HONAP_NEVEK[ma.getMonth()]})</span>
-            ${fizetve ? `<span class="badge-ok">✅ E havi OK</span>` : `<span class="badge-warn">⏳ Esedékes: ${fizNap}.</span>`}
-          </div>
-          <div class="kpi-two-grid">
-            <div class="kpi-mini-box"><div class="kpi-lbl">🔑 Bérleti díj</div><div class="kpi-val" style="color:#fde68a;">${fmtFt(berletiDij)} Ft</div></div>
-            <div class="kpi-mini-box"><div class="kpi-lbl">📅 E havi lakhatás</div><div class="kpi-val" style="color:#34d399;">${fmtFt(ehaviSum)} Ft</div></div>
-            <div class="kpi-mini-box"><div class="kpi-lbl">🛡️ Kaució</div><div class="kpi-val" style="color:#7dd3fc;">${fmtFt(kaucio)} Ft</div></div>
-            <div class="kpi-mini-box"><div class="kpi-lbl">📊 Összes kiadás</div><div class="kpi-val">${fmtFt(osszAlbSum)} Ft</div></div>
-          </div>
-          ${foberlo ? `<div style="font-size:0.75rem; color:#cbd5e1; margin-top:8px;">👤 ${escHtml(foberlo)}</div>` : ""}
-          ${megj ? `<div style="font-size:0.73rem; color:#94a3b8; margin-top:4px;">📝 ${escHtml(megj)}</div>` : ""}
-        </div>
-
-        <div class="pills-row">
-          <div class="pill-btn ${state.albAlNezet === "befizetes" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albAlNezet='befizetes'; render();">💳 Befizetés</div>
-          <div class="pill-btn ${state.albAlNezet === "ora" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albAlNezet='ora'; render();">⚡ Mérőórák</div>
-          <div class="pill-btn ${state.albAlNezet === "naplo" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albAlNezet='naplo'; render();">📜 Napló</div>
-          <div class="pill-btn ${state.albAlNezet === "adatok" ? "active" : ""}" onclick="playClick(); syncAlbBefizInputs(); state.albAlNezet='adatok'; render();">⚙️ Adatok</div>
-        </div>
-        <div class="page-animate">${subHtml}</div>
+          <button class="btn-primary" id="btnSaveOra" onclick="submitOra(this)">Óraállás mentése</button>
+        </section>
       `;
     }
 
-    async function submitAlbBefiz(btnEl = null) {
-      syncAlbBefizInputs();
-      const osszeg = parsePositiveAmount(document.getElementById("albOsszeg").value);
-      const datum = state.albDatum || todayStr();
-      const megj = state.albMegj.trim();
-      const kasszabol = state.albKasszabol;
-      if (osszeg === null) { hangeffekt("hiba"); showToast("Adj meg érvényes összeget!"); return; }
-      const nev = "Albérlet: Lakhatás" + (megj ? ` (${megj})` : "");
-      const kat = kasszabol ? "Lakhatás & Rezsi" : "Albérlet: Csak napló";
-      await appendRow([datum, state.albKi, kat, nev, osszeg], "Lakhatás mentve! 🏠", () => {
-        state.albMegj = "";
-        state.albOsszeg = null;
-        state.albDatum = "";
-        state.albKasszabol = true;
-      }, btnEl);
+    function renderAlbBeallSub() {
+      const m = getAlbMeta();
+      return `<section class="card">
+        <div class="card-head"><span class="card-title">Lakás beállításai</span></div>
+        <div class="field"><label>Havi bérleti díj (Ft)</label><input type="number" id="setBerleti" value="${escAttr(m.berletiDij || "")}" /></div>
+        <div class="field"><label>Letett kaució (Ft)</label><input type="number" id="setKaucio" value="${escAttr(m.kaucio || "")}" /></div>
+        <div class="field"><label>Fizetési határnap (1–31)</label><input type="number" id="setNap" value="${escAttr(m.fizNap)}" /></div>
+        <div class="field"><label>Főbérlő neve / tel</label><input type="text" id="setFob" value="${escAttr(m.foberlo)}" /></div>
+        <div class="field"><label>Megjegyzés</label><input type="text" id="setMegj" value="${escAttr(m.megj)}" /></div>
+        <button class="btn-primary" id="btnSaveAlbAdatok" onclick="submitAlbAdatok(this)">Adatok mentése</button>
+      </section>`;
     }
 
-    async function submitOra(btnEl = null) {
-      const tipus = document.getElementById("oraTipus").value;
-      const allas = parsePositiveAmount(document.getElementById("oraAllas").value);
-      const datum = document.getElementById("oraDatum").value || todayStr();
-      const megj = document.getElementById("oraMegj").value.trim();
-      if (allas === null) { hangeffekt("hiba"); showToast("Adj meg érvényes óraállást!"); return; }
-      await appendRow([datum, "Zsolt", "Albérlet: Óraállás", `${tipus}${megj ? " | " + megj : ""}`, allas], "Óraállás rögzítve! ⚡", null, btnEl);
-    }
-
-    async function submitAlbAdatok(btnEl = null) {
-      const bRaw = Number(document.getElementById("setBerleti").value);
-      const kRaw = Number(document.getElementById("setKaucio").value);
-      const nRaw = Number(document.getElementById("setNap").value);
-      const b = Number.isFinite(bRaw) && bRaw >= 0 ? bRaw : 0;
-      const k = Number.isFinite(kRaw) && kRaw >= 0 ? kRaw : 0;
-      const n = Number.isFinite(nRaw) && nRaw >= 1 && nRaw <= 31 ? Math.round(nRaw) : 10;
-      const f = document.getElementById("setFob").value.trim();
-      const m = document.getElementById("setMegj").value.trim();
-      const meta = `Albérlet adatok | kaucio:${k} | nap:${n} | foberlo:${f} | megj:${m}`;
-      await appendRow([todayStr(), "Zsolt", "Albérlet: Beállítás", meta, b], "Albérlet adatok frissítve! 🏡", null, btnEl);
-    }
-
-    // --- 4. HITEL ---
-    function renderHitel() {
+    function renderHitelSub() {
       const keretek = state.rows.filter(r => r.kat === "Hitel: Keret");
       const torlesztesek = state.rows.filter(r => r.kat === "Hitel: Törlesztés");
       const maPrefix = todayStr().slice(0, 7);
+      const hNevek = keretek.map(k => k.megnev.split("|")[0].trim());
 
-      const cards = keretek.map((h, idx) => {
+      const cards = keretek.map(h => {
         const reszek = h.megnev.split("|").map(s => s.trim());
         const nev = reszek[0];
         let havi = 0, kezdet = h.datum, vege = "";
@@ -1946,152 +1913,96 @@
         const hatralevo = Math.max(0, h.osszeg - kifizetve);
         const pct = h.osszeg > 0 ? Math.min(100, (kifizetve / h.osszeg * 100)).toFixed(1) : "0.0";
 
-        return `<div class="glass-card" style="animation-delay:${idx * 0.06}s;">
-          <div class="glass-header"><span>🏦 ${escHtml(nev)}</span><span>${pct}%</span></div>
-          <div class="kpi-two-grid">
-            <div class="kpi-mini-box"><div class="kpi-lbl">Hátralévő tartozás</div><div class="kpi-val" style="color:#fde68a;">${fmtFt(hatralevo)} Ft</div></div>
-            <div class="kpi-mini-box"><div class="kpi-lbl">E havi törlesztés</div><div class="kpi-val" style="color:#34d399;">${fmtFt(ehavi)} Ft</div></div>
+        return `<section class="card">
+          <div class="loan-flex">
+            ${renderRingSvg(pct, "#38bdf8")}
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:800; font-size:0.96rem; margin-bottom:4px;">🏦 ${escHtml(nev)}</div>
+              <div style="font-size:0.73rem; color:var(--muted);">Hátralévő:</div>
+              <div class="tabular" style="font-size:1.18rem; font-weight:800; color:var(--warn);">${fmtFt(hatralevo)}</div>
+              <div style="font-size:0.70rem; color:var(--muted); margin-top:4px;">E havi: <b class="tabular" style="color:var(--pos);">${fmtFt(ehavi)}</b>${havi ? ` • ${fmtFt(havi)}/hó` : ""}</div>
+            </div>
           </div>
-          <div class="prog-bg"><div class="prog-fill" style="width:${pct}%"></div></div>
-          <div style="font-size:0.72rem; color:#94a3b8; margin-top:8px;">🗓️ ${escHtml(kezdet)} → ${escHtml(vege || "folyamatban")} • Kifizetve: ${fmtFt(kifizetve)} / ${fmtFt(h.osszeg)} Ft</div>
-        </div>`;
+          <div style="font-size:0.70rem; color:var(--muted); margin-top:10px; border-top:1px solid rgba(255,255,255,0.06); padding-top:8px;">
+            🗓️ ${escHtml(kezdet)} → ${escHtml(vege || "folyamatban")} &nbsp;•&nbsp; Kifizetve: <b class="tabular">${fmtFt(kifizetve)} / ${fmtFt(h.osszeg)}</b>
+          </div>
+        </section>`;
       }).join("");
 
-      const hNevek = keretek.map(k => k.megnev.split("|")[0].trim());
       return `
-        ${cards || '<div class="glass-card">Még nincs beállított hitel.</div>'}
+        ${cards || `<div class="card" style="font-size:0.84rem; color:var(--muted);">Még nincs beállított hitel.</div>`}
         ${hNevek.length ? `
-          <div class="glass-card">
-            <div class="glass-header"><span>💸 Törlesztés rögzítése</span></div>
+          <section class="card">
+            <div class="card-head"><span class="card-title">Törlesztés rögzítése</span></div>
             <div class="field"><label>Melyik hitelhez?</label>
               <select id="hitelValaszt">${hNevek.map(n => `<option value="${escAttr(n)}">${escHtml(n)}</option>`).join("")}</select>
             </div>
             <div class="two-col field">
-              <div><label>Összeg (Ft)</label><input type="number" id="hitelOsszeg" placeholder="pl. 50000" /></div>
+              <div><label>Összeg (Ft)</label><input type="number" inputmode="numeric" id="hitelOsszeg" placeholder="pl. 50000" /></div>
               <div><label>Dátum</label><input type="date" id="hitelDatum" value="${todayStr()}" /></div>
             </div>
-            <button class="btn-primary" id="btnSaveHitel" onclick="submitHitelTorlesztes(this)">✅ Levonás rögzítése</button>
-          </div>
+            <button class="btn-primary" id="btnSaveHitel" onclick="submitHitelTorlesztes(this)">Levonás rögzítése</button>
+          </section>
         ` : ""}
-        <div class="glass-card">
-          <div class="sync-toggle" onclick="playClick(); state.ujHitelOpen=!state.ujHitelOpen; render();">
-            <span style="font-weight:700; color:#6ee7b7;">➕ Új hitel hozzáadása</span>
-            <span class="sync-arrow ${state.ujHitelOpen ? "open" : ""}">▼</span>
-          </div>
-          ${state.ujHitelOpen ? `
-            <div style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08);">
-              <div class="field"><label>Hitel neve</label><input type="text" id="ujHitelNev" placeholder="pl. Lakáshitel / Autóhitel" /></div>
-              <div class="even-col field">
-                <div><label>Teljes összeg (Ft)</label><input type="number" id="ujHitelOsszeg" placeholder="pl. 1500000" /></div>
-                <div><label>Havi részlet (Ft)</label><input type="number" id="ujHitelHavi" placeholder="pl. 45000" /></div>
-              </div>
-              <div class="even-col field">
-                <div><label>Kezdet</label><input type="date" id="ujHitelKezdet" value="${todayStr()}" /></div>
-                <div><label>Végdátum (opc.)</label><input type="date" id="ujHitelVege" /></div>
-              </div>
-              <button class="btn-primary" id="btnAddHitel" onclick="submitUjHitel(this)">🏦 Hitel mentése</button>
-            </div>
-          ` : ""}
-        </div>
+        <button class="btn-secondary" onclick="openSheet('newLoan')">＋ Új hitel hozzáadása</button>
       `;
     }
 
-    async function submitHitelTorlesztes(btnEl = null) {
-      const nev = document.getElementById("hitelValaszt").value;
-      const osszeg = parsePositiveAmount(document.getElementById("hitelOsszeg").value);
-      const datum = document.getElementById("hitelDatum").value || todayStr();
-      if (osszeg === null) { hangeffekt("hiba"); showToast("Adj meg érvényes összeget!"); return; }
-      await appendRow([datum, "Zsolt", "Hitel: Törlesztés", `${nev} – törlesztés`, osszeg], "Levonás rögzítve! 🏦", null, btnEl);
-    }
-
-    async function submitUjHitel(btnEl = null) {
-      const nev = document.getElementById("ujHitelNev").value.trim();
-      const osszeg = parsePositiveAmount(document.getElementById("ujHitelOsszeg").value);
-      const havi = parsePositiveAmount(document.getElementById("ujHitelHavi").value) || 0;
-      const kezdet = document.getElementById("ujHitelKezdet").value || todayStr();
-      const vege = document.getElementById("ujHitelVege").value || "";
-      if (!nev || osszeg === null) { hangeffekt("hiba"); showToast("Add meg a hitel nevét és teljes összegét!"); return; }
-      const meta = `${nev} | havi:${havi} | kezdet:${kezdet}${vege ? " | vege:" + vege : ""}`;
-      await appendRow([kezdet, "Zsolt", "Hitel: Keret", meta, osszeg], `Hitel mentve: ${nev} 🏦`, () => {
-        state.ujHitelOpen = false;
-      }, btnEl);
-    }
-
-    // --- 5. NAPLÓ ---
-    function renderTxCard(r, idx = 0) {
-      const aktiv = state.torlesSor === r.sheetRow;
-      let cls = "tx-item", col = "#fde68a", pre = "−", katLbl = r.kat;
-      if (r.kat.startsWith("Bevétel:")) { cls += " tx-bev"; col = "#34d399"; pre = "+"; katLbl = r.kat.replace("Bevétel: ", ""); }
-      else if (r.kat === "Egyenleg: Korrekció") { cls += " tx-korr"; col = "#fde047"; pre = r.osszeg > 0 ? "+" : ""; katLbl = "Korrekció"; }
-      else if (r.kat.startsWith("Hitel:")) { cls += " tx-hitel"; col = "#7dd3fc"; pre = ""; }
-      else if (r.kat.startsWith("Albérlet:")) { cls += " tx-alb"; col = "#d8b4fe"; pre = ""; }
-      else if (r.kat === "Tartozás: Rendezve") { cls += " tx-settled"; col = "#94a3b8"; pre = ""; katLbl = "Rendezve"; }
-      else if (r.kat === "Tartozás") { cls += " tx-tart"; col = "#fda4af"; pre = ""; }
-      if (aktiv) cls += " tx-del";
-
-      const nev = r.megnev.split("|")[0].trim();
-      const delay = Math.min(idx * 0.025, 0.35);
-      return `
-        <div class="tx-row-wrap" style="animation-delay:${delay}s;">
-          <div class="${cls}" ${aktiv ? `onclick="playClick(); state.torlesSor=null; render();"` : ""}>
-            <div style="min-width:0;">
-              <div class="tx-name">${escHtml(nev)}</div>
-              <div class="tx-sub">
-                <span class="tx-tag">${escHtml(katLbl)}</span>
-                <span>${escHtml(r.ki)}</span>
-                <span>• ${escHtml(r.datum)}</span>
-                ${aktiv ? `<span style="color:#fecdd3;">• mégse: koppints ide</span>` : ""}
-              </div>
-            </div>
-            <div class="tx-val" style="color:${col};">${pre}${fmtFt(r.osszeg)} Ft</div>
-          </div>
-          <div class="tx-actions">
-            ${!aktiv
-              ? `<button class="del-btn" title="Szerkesztés" onclick="openEditTx(${r.sheetRow})">✏️</button>
-                 <button class="del-btn" title="Törlés" onclick="playClick(); state.torlesSor=${r.sheetRow}; render();">🗑️</button>`
-              : `<button class="del-btn confirm" title="Törlés megerősítése" onclick="deleteRow(${r.sheetRow}, this)">✅</button>`
-            }
-          </div>
-        </div>
-      `;
-    }
-
-    function getNaploResultsHtml() {
+    // --- 4. NAPLÓ ---
+    function getNaploFiltered() {
       let list = [...state.rows].reverse();
-
-      if (state.naploSzuro === "➖ Kiadások") list = list.filter(r => !r.kat.startsWith("Bevétel:") && !KIZART_KATEGORIAK.includes(r.kat));
-      else if (state.naploSzuro === "➕ Bevételek") list = list.filter(r => r.kat.startsWith("Bevétel:"));
-      else if (state.naploSzuro === "🏠 Albérlet") list = list.filter(r => r.kat === "Lakhatás & Rezsi" || r.kat.startsWith("Albérlet:") || r.megnev.startsWith("Albérlet:"));
-      else if (state.naploSzuro === "💸 Tartozások") list = list.filter(r => r.kat === "Tartozás" || r.kat === "Tartozás: Rendezve");
-      else if (state.naploSzuro === "🏦 Hitelek") list = list.filter(r => r.kat.startsWith("Hitel:"));
-      else if (state.naploSzuro === "⚖️ Korrekciók") list = list.filter(r => r.kat === "Egyenleg: Korrekció");
+      if (state.naploSzuro === "Kiadások") list = list.filter(r => !r.kat.startsWith("Bevétel:") && !KIZART_KATEGORIAK.includes(r.kat));
+      else if (state.naploSzuro === "Bevételek") list = list.filter(r => r.kat.startsWith("Bevétel:"));
+      else if (state.naploSzuro === "Albérlet") list = list.filter(r => r.kat === "Lakhatás & Rezsi" || r.kat.startsWith("Albérlet:") || r.megnev.startsWith("Albérlet:"));
+      else if (state.naploSzuro === "Tartozások") list = list.filter(r => r.kat === "Tartozás" || r.kat === "Tartozás: Rendezve");
+      else if (state.naploSzuro === "Hitelek") list = list.filter(r => r.kat.startsWith("Hitel:"));
+      else if (state.naploSzuro === "Korrekciók") list = list.filter(r => r.kat === "Egyenleg: Korrekció");
 
       if (state.naploKereso) {
         const q = state.naploKereso.toLowerCase();
         list = list.filter(r => `${r.megnev} ${r.kat} ${r.ki} ${r.datum}`.toLowerCase().includes(q));
       }
+      return list;
+    }
 
+    function getNaploResultsHtml() {
+      const list = getNaploFiltered();
       const bevSum = list.filter(r => r.kat.startsWith("Bevétel:")).reduce((s, r) => s + r.osszeg, 0);
       const kiSum = list.filter(r => !r.kat.startsWith("Bevétel:") && !KIZART_KATEGORIAK.includes(r.kat)).reduce((s, r) => s + r.osszeg, 0);
       const netto = bevSum - kiSum;
-      const isCashflowView = ["Összes", "➖ Kiadások", "➕ Bevételek"].includes(state.naploSzuro);
-      const sumHtml = isCashflowView
-        ? `<span><b style="color:#6ee7b7;">+${fmtFt(bevSum)}</b> &nbsp;|&nbsp; <b style="color:#fde68a;">−${fmtFt(kiSum)}</b> &nbsp;|&nbsp; Nettó: <b style="color:${netto >= 0 ? "#34d399" : "#fda4af"};">${fmtFt(netto)} Ft</b></span>`
-        : `<span>Összesen: <b>${fmtFt(list.reduce((s, r) => s + r.osszeg, 0))} Ft</b></span>`;
+      const isCf = ["Összes", "Kiadások", "Bevételek"].includes(state.naploSzuro);
+
+      const summary = isCf
+        ? `<div class="summary-strip tabular">
+            <div><div class="sum-lbl">Bevétel</div><div class="sum-val" style="color:var(--pos);">+${fmtCompact(bevSum)}</div></div>
+            <div><div class="sum-lbl">Kiadás</div><div class="sum-val" style="color:var(--neg);">−${fmtCompact(kiSum)}</div></div>
+            <div><div class="sum-lbl">Nettó (${list.length} db)</div><div class="sum-val" style="color:${netto >= 0 ? "var(--pos)" : "var(--neg)"};">${fmtCompact(netto)}</div></div>
+          </div>`
+        : `<div class="summary-strip tabular">
+            <div><div class="sum-lbl">Tételek</div><div class="sum-val">${list.length} db</div></div>
+            <div style="grid-column:span 2;"><div class="sum-lbl">Összesen</div><div class="sum-val">${fmtFt(list.reduce((s, r) => s + r.osszeg, 0))}</div></div>
+          </div>`;
 
       const visible = list.slice(0, state.naploLimit);
+      const groups = [];
+      visible.forEach(r => {
+        const d = r.datum || "Ismeretlen";
+        if (!groups.length || groups[groups.length - 1].date !== d) groups.push({ date: d, items: [] });
+        groups[groups.length - 1].items.push(r);
+      });
+
+      const listHtml = groups.length
+        ? groups.map(g => {
+            return `<div class="date-hdr"><span>${escHtml(friendlyDate(g.date))}</span><span>${g.items.length} tétel</span></div>` +
+              g.items.map(r => renderTxRow(r)).join("");
+          }).join("")
+        : `<div class="card" style="text-align:center; color:var(--muted); font-size:0.84rem;">Nincs találat.</div>`;
+
       const moreBtn = list.length > state.naploLimit
-        ? `<button class="btn-secondary" onclick="playClick(); state.naploLimit+=35; updateNaploResults();">⬇️ Több betöltése (${list.length - state.naploLimit} további tétel)</button>`
+        ? `<button class="btn-secondary" onclick="playClick(); state.naploLimit+=35; updateNaploResults();">⬇️ Több betöltése (${list.length - state.naploLimit} további)</button>`
         : "";
 
-      return `
-        <div class="naplo-summary">
-          <span>📋 <b>${list.length} tétel</b></span>
-          ${sumHtml}
-        </div>
-        ${visible.map((r, idx) => renderTxCard(r, idx)).join("") || '<div class="glass-card">Nincs találat.</div>'}
-        ${moreBtn}
-      `;
+      return summary + listHtml + moreBtn;
     }
 
     function updateNaploResults() {
@@ -2100,20 +2011,278 @@
     }
 
     function renderNaplo() {
-      const szurok = ["Összes", "➖ Kiadások", "➕ Bevételek", "🏠 Albérlet", "💸 Tartozások", "🏦 Hitelek", "⚖️ Korrekciók"];
-
+      const szurok = ["Összes", "Kiadások", "Bevételek", "Albérlet", "Tartozások", "Hitelek", "Korrekciók"];
       return `
         <div class="pills-row">
-          ${szurok.map(sz => `<div class="pill-btn ${state.naploSzuro === sz ? "active" : ""}" onclick="playClick(); state.naploSzuro='${sz}'; state.naploLimit=35; state.torlesSor=null; render();">${sz}</div>`).join("")}
+          ${szurok.map(sz => `<div class="pill ${state.naploSzuro === sz ? "active" : ""}" onclick="playClick(); state.naploSzuro='${sz}'; state.naploLimit=35; render();">${sz}</div>`).join("")}
         </div>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <input type="text" placeholder="🔍 Keresés név, kategória, dátum..." value="${escAttr(state.naploKereso)}" oninput="state.naploKereso=this.value; state.naploLimit=35; updateNaploResults();" />
-          <button class="del-btn" style="width:52px;" onclick="hangeffekt('frissites'); showToast('Frissítve! 🔄'); loadData();">🔄</button>
+        <div class="search-row">
+          <div class="search-input-wrap">
+            ${ICONS.search}
+            <input type="text" placeholder="Keresés név, kategória, dátum..." value="${escAttr(state.naploKereso)}" oninput="state.naploKereso=this.value; state.naploLimit=35; updateNaploResults();" />
+          </div>
+          <button class="icon-btn" style="width:44px; height:44px;" title="Frissítés" onclick="playClick(); showToast('Frissítés...'); loadData();">${ICONS.refresh}</button>
         </div>
         <div id="naploResults">${getNaploResultsHtml()}</div>
       `;
     }
 
+    // --- BOTTOM SHEETS ---
+    function renderSheet() {
+      const root = document.getElementById("sheetRoot");
+      if (!state.activeSheet || state.titkosMod) { root.innerHTML = ""; return; }
+
+      let inner = "";
+      if (state.activeSheet === "add") {
+        const isBev = state.ujTipus === "bevetel";
+        const opciok = isBev ? BEVETEL_OPCIOK : KIADAS_OPCIOK;
+        const aktKat = isBev ? state.ujBevKat : state.ujKiKat;
+
+        let extra = "";
+        if (isBev) {
+          extra = `<div class="field"><label>Kitől / Ki tette bele?</label><input type="text" id="inpKi" value="${escAttr(state.ujBevKi)}" oninput="state.ujBevKi=this.value;" placeholder="pl. Zsolt, Vivien, Szülők" /></div>`;
+        } else if (aktKat === "Tartozás") {
+          extra = `<div class="even-col field">
+            <div><label>Ki tartozik?</label><input type="text" id="inpKiTart" value="${escAttr(state.ujKiTart)}" oninput="state.ujKiTart=this.value;" placeholder="pl. Zsolt" /></div>
+            <div><label>Kinek?</label><input type="text" id="inpKinekTart" value="${escAttr(state.ujKinekTart)}" oninput="state.ujKinekTart=this.value;" placeholder="pl. Vivien" /></div>
+          </div>`;
+        } else {
+          extra = `<div class="seg">
+            <div class="seg-btn ${state.ujKi === "Zsolt" ? "active" : ""}" onclick="playClick(); syncAddForm(); state.ujKi='Zsolt'; renderSheet();">Zsolt</div>
+            <div class="seg-btn ${state.ujKi === "Vivien" ? "active" : ""}" onclick="playClick(); syncAddForm(); state.ujKi='Vivien'; renderSheet();">Vivien</div>
+          </div>`;
+        }
+
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">Új tétel rögzítése</span><button class="icon-btn" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div class="seg">
+            <div class="seg-btn ${!isBev ? "active" : ""}" onclick="playClick(); syncAddForm(); state.ujTipus='kiadas'; renderSheet();">↓ Kiadás</div>
+            <div class="seg-btn ${isBev ? "active" : ""}" onclick="playClick(); syncAddForm(); state.ujTipus='bevetel'; renderSheet();">↑ Bevétel</div>
+          </div>
+          <div class="amount-big-wrap">
+            <input class="amount-big tabular" type="number" inputmode="numeric" id="inpOsszeg" value="${escAttr(state.ujOsszeg)}" oninput="state.ujOsszeg=this.value;" placeholder="0" />
+            <span class="amount-unit">Ft</span>
+          </div>
+          <div class="preset-row">
+            <button class="preset-btn" onclick="addPreset(1000)">+1 000</button>
+            <button class="preset-btn" onclick="addPreset(2500)">+2 500</button>
+            <button class="preset-btn" onclick="addPreset(5000)">+5 000</button>
+            <button class="preset-btn" onclick="addPreset(10000)">+10 000</button>
+          </div>
+          <div class="cat-grid ${isBev ? "cols-2" : ""}">
+            ${opciok.map(([val, lbl]) => `
+              <div class="cat-chip ${aktKat === val ? "active" : ""}" onclick="playClick(); syncAddForm(); ${isBev ? `state.ujBevKat='${val}'` : `state.ujKiKat='${val}'`}; renderSheet();">${lbl}</div>
+            `).join("")}
+          </div>
+          ${extra}
+          <div class="field"><label>Megnevezés</label><input type="text" id="inpMegnev" value="${escAttr(state.ujMegnev)}" oninput="state.ujMegnev=this.value;" placeholder="${isBev ? "pl. Havi keret, Visszatérítés" : "pl. Lidl, Kávézó"}" /></div>
+          <div class="field"><label>Dátum</label><input type="date" id="inpDatum" value="${escAttr(state.ujDatum || todayStr())}" onchange="state.ujDatum=this.value;" /></div>
+          <button class="btn-primary" id="btnSaveUj" onclick="submitUjTetel(this)">Rögzítés</button>
+        `;
+      } else if (state.activeSheet === "edit" && state.editTx) {
+        const et = state.editTx;
+        const confirmDel = state.confirmDeleteRow === et.sheetRow;
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">Tétel szerkesztése</span><button class="icon-btn" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div class="field"><label>Megnevezés</label><input type="text" id="editMegnev" value="${escAttr(et.megnev)}" /></div>
+          <div class="two-col field">
+            <div><label>Összeg (Ft)</label><input type="number" id="editOsszeg" value="${escAttr(et.osszeg)}" /></div>
+            <div><label>Dátum</label><input type="date" id="editDatum" value="${escAttr(et.datum || todayStr())}" /></div>
+          </div>
+          <div class="even-col field">
+            <div><label>Ki?</label><input type="text" id="editKi" value="${escAttr(et.ki)}" /></div>
+            <div><label>Kategória</label><input type="text" id="editKat" value="${escAttr(et.kat)}" /></div>
+          </div>
+          <button class="btn-primary" id="btnSaveEdit" onclick="submitEditTx(this)">Módosítás mentése</button>
+          ${!confirmDel
+            ? `<button class="btn-danger" onclick="playClick(); state.confirmDeleteRow=${et.sheetRow}; renderSheet();">🗑️ Tétel törlése</button>`
+            : `<button class="btn-danger" style="background:rgba(244,63,94,0.32); color:#fff;" onclick="deleteRow(${et.sheetRow}, this)">⚠️ Biztosan törlöd? Koppints ide</button>`
+          }
+        `;
+      } else if (state.activeSheet === "sync") {
+        const bal = calcBalance();
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">Egyenleg pontosítása</span><button class="icon-btn" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div style="font-size:0.80rem; color:var(--muted); margin-bottom:12px; line-height:1.45;">
+            Jelenlegi nyilvántartott egyenleg: <b class="tabular" style="color:var(--text);">${fmtFt(bal)}</b>.<br>
+            Írd be a valós egyenleget — a rendszer korrekcióként rögzíti az eltérést, hogy ne torzítsa a havi statisztikákat.
+          </div>
+          <div class="amount-big-wrap">
+            <input class="amount-big tabular" type="number" inputmode="numeric" id="inpValosEgyenleg" placeholder="${bal}" />
+            <span class="amount-unit">Ft</span>
+          </div>
+          <button class="btn-primary" id="btnSaveSync" onclick="saveBalanceSync(${bal}, this)">Egyenleg rögzítése</button>
+        `;
+      } else if (state.activeSheet === "newLoan") {
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">Új hitel hozzáadása</span><button class="icon-btn" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div class="field"><label>Hitel neve</label><input type="text" id="ujHitelNev" placeholder="pl. Lakáshitel / Autóhitel" /></div>
+          <div class="even-col field">
+            <div><label>Teljes összeg (Ft)</label><input type="number" inputmode="numeric" id="ujHitelOsszeg" placeholder="pl. 1500000" /></div>
+            <div><label>Havi részlet (Ft)</label><input type="number" inputmode="numeric" id="ujHitelHavi" placeholder="pl. 45000" /></div>
+          </div>
+          <div class="even-col field">
+            <div><label>Kezdet</label><input type="date" id="ujHitelKezdet" value="${todayStr()}" /></div>
+            <div><label>Végdátum (opc.)</label><input type="date" id="ujHitelVege" /></div>
+          </div>
+          <button class="btn-primary" id="btnAddHitel" onclick="submitUjHitel(this)">Hitel mentése</button>
+        `;
+      } else if (state.activeSheet === "settings") {
+        const isFestive = state.theme === "festive";
+        inner = `
+          <div class="sheet-head"><span class="sheet-title">Beállítások</span><button class="icon-btn" onclick="closeSheet()">${ICONS.close}</button></div>
+          <div class="even-col" style="margin-bottom:10px;">
+            <button class="btn-secondary" style="margin-top:0;" onclick="toggleTheme()">${isFestive ? "✨ Obsidian téma" : "🎄 Karácsonyi téma"}</button>
+            <button class="btn-secondary" style="margin-top:0;" onclick="toggleSound()">${state.soundOn ? "🔊 Hangok: BE" : "🔇 Hangok: KI"}</button>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label>🔐 API Token / PIN</label>
+            <input type="password" id="inpApiToken" value="${escAttr(state.apiToken)}" placeholder="A Code.gs SECRET kulcsa" />
+          </div>
+          <button class="btn-primary" onclick="saveApiToken()">Token mentése és frissítés</button>
+          <div class="even-col" style="margin-top:6px;">
+            <button class="btn-secondary" onclick="exportCsv()">📥 CSV export</button>
+            <button class="btn-secondary" onclick="clearCache()">🧹 Cache törlés</button>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `<div class="sheet-backdrop" onclick="if(event.target===this)closeSheet();"><div class="sheet"><div class="sheet-handle"></div>${inner}</div></div>`;
+    }
+
+    // --- SUBMIT HANDLERS ---
+    async function submitUjTetel(btnEl) {
+      syncAddForm();
+      const megnev = state.ujMegnev.trim();
+      if (["vivien", "szeretlek", "titok", "❤️"].includes(megnev.toLowerCase())) {
+        state.activeSheet = null; state.titkosMod = true; hangeffekt("siker"); render(); return;
+      }
+      const osszeg = parsePositiveAmount(state.ujOsszeg);
+      const datum = state.ujDatum || todayStr();
+      const isBev = state.ujTipus === "bevetel";
+      let ki = state.ujKi;
+      let kat = isBev ? `Bevétel: ${state.ujBevKat}` : state.ujKiKat;
+      let veglegesNev = megnev;
+      if (isBev) {
+        ki = state.ujBevKi.trim();
+        if (!ki) { hangeffekt("hiba"); showToast("Add meg, kitől származik!"); return; }
+      } else if (kat === "Tartozás") {
+        const kiT = state.ujKiTart.trim(), kinekT = state.ujKinekTart.trim();
+        if (!kiT || !kinekT) { hangeffekt("hiba"); showToast("Írd be mindkét fél nevét!"); return; }
+        ki = kiT; veglegesNev = `${megnev} (${kiT} → ${kinekT})`;
+      }
+      if (!megnev || osszeg === null) { hangeffekt("hiba"); showToast("Írj be megnevezést és érvényes összeget!"); return; }
+      await appendRow([datum, ki, kat, veglegesNev, osszeg], `Mentve: ${fmtNum(osszeg)} Ft ✓`, () => {
+        state.ujMegnev = ""; state.ujOsszeg = ""; state.ujDatum = ""; state.ujKiTart = ""; state.ujKinekTart = "";
+        state.activeSheet = null;
+      }, btnEl);
+    }
+
+    async function submitEditTx(btnEl) {
+      if (!state.editTx) return;
+      const datum = document.getElementById("editDatum").value || todayStr();
+      const ki = document.getElementById("editKi").value.trim();
+      const kat = document.getElementById("editKat").value.trim();
+      const megnev = document.getElementById("editMegnev").value.trim();
+      const rawVal = Number(document.getElementById("editOsszeg").value);
+      const osszeg = kat === "Egyenleg: Korrekció" ? (Number.isFinite(rawVal) ? rawVal : null) : parsePositiveAmount(document.getElementById("editOsszeg").value);
+      if (!megnev || !ki || !kat || osszeg === null) { hangeffekt("hiba"); showToast("Minden mezőt érvényesen tölts ki!"); return; }
+      await replaceRow(state.editTx.sheetRow, [datum, ki, kat, megnev, osszeg], "Tétel frissítve ✓", btnEl);
+    }
+
+    async function saveBalanceSync(aktBal, btnEl) {
+      const raw = document.getElementById("inpValosEgyenleg").value.trim();
+      const valos = Number(raw);
+      if (raw === "" || !Number.isFinite(valos)) { hangeffekt("hiba"); showToast("Érvényes számot adj meg!"); return; }
+      const elteres = valos - aktBal;
+      if (elteres === 0) { showToast("Az egyenleg már pontos!"); closeSheet(); return; }
+      await appendRow([todayStr(), "Zsolt", "Egyenleg: Korrekció", `Egyenleg pontosítás (${fmtNum(aktBal)} → ${fmtNum(valos)} Ft)`, elteres], `Beállítva: ${fmtNum(valos)} Ft ⚖️`, () => {
+        state.activeSheet = null;
+      }, btnEl);
+    }
+
+    async function settleDebt(sheetRow, btnEl) {
+      const tx = state.rows.find(r => r.sheetRow === sheetRow);
+      if (!tx) return;
+      await replaceRow(sheetRow, [todayStr(), tx.ki, "Tartozás: Rendezve", tx.megnev, tx.osszeg], "Tartozás rendezve ✓", btnEl);
+    }
+
+    async function submitAlbBefiz(btnEl) {
+      const osszeg = parsePositiveAmount(document.getElementById("albOsszeg").value);
+      const datum = document.getElementById("albDatum").value || todayStr();
+      const megj = document.getElementById("albMegj").value.trim();
+      const kasszabol = document.getElementById("albKasszabol").checked;
+      if (osszeg === null) { hangeffekt("hiba"); showToast("Adj meg érvényes összeget!"); return; }
+      await appendRow([datum, state.albKi, kasszabol ? "Lakhatás & Rezsi" : "Albérlet: Csak napló", `Albérlet: Lakhatás${megj ? ` (${megj})` : ""}`, osszeg], "Lakhatás mentve 🏠", () => {
+        state.albMegj = ""; state.albOsszeg = null; state.albDatum = ""; state.albKasszabol = true;
+      }, btnEl);
+    }
+
+    async function submitOra(btnEl) {
+      const tipus = document.getElementById("oraTipus").value;
+      const allas = parsePositiveAmount(document.getElementById("oraAllas").value);
+      const datum = document.getElementById("oraDatum").value || todayStr();
+      const megj = document.getElementById("oraMegj").value.trim();
+      if (allas === null) { hangeffekt("hiba"); showToast("Adj meg érvényes óraállást!"); return; }
+      await appendRow([datum, "Zsolt", "Albérlet: Óraállás", `${tipus}${megj ? " | " + megj : ""}`, allas], "Óraállás mentve ⚡", null, btnEl);
+    }
+
+    async function submitAlbAdatok(btnEl) {
+      const bR = Number(document.getElementById("setBerleti").value);
+      const kR = Number(document.getElementById("setKaucio").value);
+      const nR = Number(document.getElementById("setNap").value);
+      const b = Number.isFinite(bR) && bR >= 0 ? bR : 0;
+      const k = Number.isFinite(kR) && kR >= 0 ? kR : 0;
+      const n = Number.isFinite(nR) && nR >= 1 && nR <= 31 ? Math.round(nR) : 10;
+      const f = document.getElementById("setFob").value.trim();
+      const m = document.getElementById("setMegj").value.trim();
+      await appendRow([todayStr(), "Zsolt", "Albérlet: Beállítás", `Albérlet adatok | kaucio:${k} | nap:${n} | foberlo:${f} | megj:${m}`, b], "Lakás adatok mentve 🏡", null, btnEl);
+    }
+
+    async function submitHitelTorlesztes(btnEl) {
+      const nev = document.getElementById("hitelValaszt").value;
+      const osszeg = parsePositiveAmount(document.getElementById("hitelOsszeg").value);
+      const datum = document.getElementById("hitelDatum").value || todayStr();
+      if (osszeg === null) { hangeffekt("hiba"); showToast("Adj meg érvényes összeget!"); return; }
+      await appendRow([datum, "Zsolt", "Hitel: Törlesztés", `${nev} – törlesztés`, osszeg], "Törlesztés rögzítve 🏦", null, btnEl);
+    }
+
+    async function submitUjHitel(btnEl) {
+      const nev = document.getElementById("ujHitelNev").value.trim();
+      const osszeg = parsePositiveAmount(document.getElementById("ujHitelOsszeg").value);
+      const havi = parsePositiveAmount(document.getElementById("ujHitelHavi").value) || 0;
+      const kezdet = document.getElementById("ujHitelKezdet").value || todayStr();
+      const vege = document.getElementById("ujHitelVege").value || "";
+      if (!nev || osszeg === null) { hangeffekt("hiba"); showToast("Add meg a nevet és a teljes összeget!"); return; }
+      await appendRow([kezdet, "Zsolt", "Hitel: Keret", `${nev} | havi:${havi} | kezdet:${kezdet}${vege ? " | vege:" + vege : ""}`, osszeg], `Hitel mentve: ${nev} 🏦`, () => {
+        state.activeSheet = null;
+      }, btnEl);
+    }
+
+    function saveApiToken() {
+      const val = document.getElementById("inpApiToken").value.trim();
+      state.apiToken = val;
+      try { if (val) localStorage.setItem(TOKEN_KEY, val); else localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      state.activeSheet = null;
+      hangeffekt("siker"); showToast(val ? "Token mentve 🔐" : "Token törölve");
+      loadData();
+    }
+
+    function exportCsv() {
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const header = ["Dátum", "Ki", "Kategória", "Megnevezés", "Összeg"].map(esc).join(";");
+      const lines = state.rows.map(r => [r.datum, r.ki, r.kat, r.megnev, r.osszeg].map(esc).join(";"));
+      const csv = "\uFEFF" + [header, ...lines].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `kozos-penzugyek-${todayStr()}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSV exportálva 📥");
+    }
+
+    // --- INIT ---
     applyTheme();
     initSnow();
     if (loadCache()) render();
