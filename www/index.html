@@ -1199,9 +1199,9 @@
         state.isOffline = false; saveCache(state.rows);
       } catch (err) {
         state.isOffline = true;
+        const isTokenErr = /token/i.test(String(err.message || ""));
         if (state.rows.length === 0) {
           state.isSyncing = false;
-          const isTokenErr = /token/i.test(String(err.message || ""));
           document.getElementById("appRoot").innerHTML = `
             <div class="card stagger" style="margin-top:24px; text-align:center;">
               <div style="font-size:2.2rem; margin-bottom:8px;">${isTokenErr ? "🔐" : "⚠️"}</div>
@@ -1215,10 +1215,18 @@
           }
           renderDock(); renderSheet(); return;
         }
-        showToast("Offline mód: helyi adatok ⚠️");
+        if (isTokenErr) {
+          state.activeSheet = "tokenPrompt";
+          playSound("error");
+          showToast("Hibás vagy hiányzó token 🔐");
+        } else {
+          showToast("Offline mód: helyi adatok ⚠️");
+        }
+        return false;
       } finally {
         state.isSyncing = false; if (!silent) render();
       }
+      return true;
     }
     function updateSyncDot() {
       const dot = document.getElementById("syncDot"); if (!dot) return;
@@ -2306,10 +2314,31 @@
       state.ujOsszeg = "";
       openSheet("add");
     }
-    function saveApiToken() {
-      const val = document.getElementById("inpApiToken").value.trim(); state.apiToken = val;
+    async function saveApiToken() {
+      const inp = document.getElementById("inpApiToken");
+      const val = inp ? inp.value.trim() : "";
+      if (state.activeSheet === "tokenPrompt" && !val) {
+        playSound("error");
+        showToast("Add meg a tokent a csatlakozáshoz!");
+        return;
+      }
+      state.apiToken = val;
       try { if (val) localStorage.setItem(TOKEN_KEY, val); else localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-      state.activeSheet = null; playSound("success"); showToast(val ? "Token mentve 🔐" : "Token törölve"); loadData();
+      if (!val) {
+        state.activeSheet = null;
+        showToast("Token törölve");
+        await loadData();
+        return;
+      }
+      showToast("Ellenőrzés...");
+      const ok = await loadData();
+      if (ok) {
+        state.activeSheet = null;
+        sheetMountedFor = null;
+        renderSheet();
+        playSound("success");
+        showToast("Token rendben, csatlakozva 🔐");
+      }
     }
     function exportCsv() {
       playSound("tap");
@@ -2328,7 +2357,6 @@
     if (!state.apiToken) {
       state.activeSheet = "tokenPrompt";
       render();
-      renderSheet(true);
     } else {
       loadData();
     }
